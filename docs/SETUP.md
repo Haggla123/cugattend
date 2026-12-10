@@ -1,0 +1,81 @@
+# CUG Attend — Local Setup & Runbook
+
+## Prerequisites
+
+- Node.js 22+ and npm 10+
+- Docker & Docker Compose
+
+## 1. Start Local Infrastructure (PostgreSQL, Redis, S3 Object Storage)
+
+```bash
+docker compose -f infrastructure/docker-compose.yml up -d
+```
+
+Services:
+- **PostgreSQL 16**: `localhost:5432` (`cugattend` / `cugattend` / db `cugattend`)
+- **Redis 7**: `localhost:6379`
+- **SeaweedFS S3**: `localhost:9000` (private bucket `cugattend-selfies`)
+
+## 2. Configure Environment Files
+
+Create the local environment files if they do not exist:
+- `apps/api/.env` (copy from `apps/api/.env.example`)
+- `apps/web/.env.local` (copy from `apps/web/.env.example`)
+
+## 3. Build Shared Package, Run Migrations & Seed Demo Data
+
+```bash
+npm run build:shared
+npm run db:migrate
+npm run db:seed
+```
+
+## 4. Run Backend & Frontend
+
+In separate terminals:
+
+```bash
+npm run dev:api   # NestJS API on http://localhost:4000/api (Swagger at http://localhost:4000/docs)
+npm run dev:web   # Next.js frontend on http://localhost:3000
+```
+
+## 5. Open the app and sign in
+
+Open `http://localhost:3000`. The root page redirects to the sign-in screen. Start both servers in separate terminals from the repository root:
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+There is no root `npm run dev` script; use the two commands above. The API is at `http://localhost:4000/api` and its Swagger page is `http://localhost:4000/docs`.
+
+Seeded staff accounts are pending activation and have no default password. Configure the first administrator with the bootstrap settings in `apps/api/.env` and run `npm run bootstrap:admin`, or have an existing administrator invite staff from Staff Accounts. When SMTP is not configured, copy the activation link shown by the app into a browser and set the password there.
+
+The seeded student demo account is `abena.osei@cug.edu.gh` / `Student@2026` (student ID `CUG/23/0418`). Staff dashboards appear after signing in according to the account's role and permissions:
+- ICT/Admin dashboard: `http://localhost:3000/admin`
+- Lecturer dashboard: `http://localhost:3000/lecturer`
+- Student history: `http://localhost:3000/student/history`
+- Student device setup/status: `http://localhost:3000/student/device`
+
+To try the student QR check-in screen, open the live demo URL below. In a real session, the lecturer projector displays the QR; the student scans it with their phone camera, which opens the check-in page. On a computer, the check-in page also accepts a pasted QR token/link. Device registration and check-in should be completed on the student's phone for passkey and camera access.
+
+Demo Live QR Check-In URL: `http://localhost:3000/check-in/DEMO-CSC304-LIVE`
+Demo Expired QR URL: `http://localhost:3000/check-in/DEMO-CSC304-EXPIRED`
+
+## 6. Isolated QR Check-In Test Lab
+
+The development seed creates the synthetic student `CUG-TEST-001` (CUG Attend Demo Student), enrolls them in `CUG-DEMO-QR`, and creates separate first-time and returning-student OPEN sessions at `CUG Attend Demo Test Venue`. The new sessions begin without attendance records or device bindings. Each seed run creates fresh sessions and ten-minute QR tokens; it closes prior test sessions and revokes their QR tokens without deleting their attendance history. The printed URLs include a full-screen QR display.
+
+For an authenticated test console, set `NEXT_PUBLIC_ENABLE_TEST_LAB=true` in `apps/web/.env.local`, restart the web server, sign in as an ADMIN, then open `/admin/test-lab`. Use the two session buttons for fresh stage-specific sessions and QR codes. The reset controls affect only `CUG-TEST-001` and its `TEST ONLY` sessions and create audit entries. “Reset both” clears the test attendance evidence and device binding together; “Reset device” refuses to remove credentials already referenced by check-in evidence.
+
+The check-in confirmation shows measured browser timings for QR validation, student lookup, passkey interaction, location permission, selfie capture, and attendance submission/evidence upload. The passkey and selfie timings include the time spent by the person completing those actions.
+
+**Smartphone note:** `localhost` in a QR code refers to the phone itself, not the development computer. To complete WebAuthn, camera, and location checks from a phone, use a trusted HTTPS development hostname and configure `APP_URL`, `CORS_ORIGINS`, `WEBAUTHN_ORIGINS`, `WEBAUTHN_RP_ID`, `NEXT_PUBLIC_API_URL`, and `NEXT_PUBLIC_SOCKET_URL` for that host. Do not expose a development server publicly without restricting access.
+
+## 7. Run Tests & Production Builds
+
+```bash
+npm run test:api   # Resets & seeds DB, runs 31 integration tests against Postgres + Redis + S3
+npm run build      # Builds @cugattend/shared, @cugattend/api, and @cugattend/web
+```

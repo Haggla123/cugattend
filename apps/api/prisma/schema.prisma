@@ -1,0 +1,644 @@
+// CUG Attend Database Implementation Package v1.2 (Prisma ORM)
+// PostgreSQL + Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum ProfileStatus {
+  ACTIVE
+  SUSPENDED
+  WITHDRAWN
+  GRADUATED
+  INACTIVE
+}
+
+enum RegistrationStatus {
+  ENROLLED
+  DROPPED
+  COMPLETED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum CredentialStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum DeviceStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  REPLACED
+}
+
+enum ReplacementType {
+  NORMAL
+  LOST_COMPROMISED
+}
+
+enum ReplacementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum RequestChannel {
+  ONLINE
+  IN_PERSON
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum CheckInResult {
+  SUCCESS
+  PENDING_REVIEW
+  FAILED
+}
+
+enum VerificationState {
+  VERIFIED
+  PENDING_REVIEW
+  REJECTED
+}
+
+enum AttemptFailureReason {
+  INVALID_QR_TOKEN
+  SESSION_NOT_FOUND
+  SESSION_NOT_OPEN
+  SESSION_CLOSED
+  TOKEN_EXPIRED
+  TOKEN_REVOKED
+  STUDENT_NOT_FOUND
+  STUDENT_INACTIVE
+  NOT_REGISTERED
+  DUPLICATE_ATTENDANCE
+  WEB_AUTHN_FAILED
+  CREDENTIAL_REVOKED
+  CREDENTIAL_NOT_FOUND
+  DEVICE_INACTIVE
+  DEVICE_REVOKED
+  NO_ACTIVE_DEVICE
+  LOCATION_FAILED
+  SELFIE_REQUIRED
+  INTERNAL_ERROR
+}
+
+enum AttendanceSource {
+  CHECK_IN
+  MANUAL
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ALERT
+}
+
+// ---------------------------------------------------------------------------
+// Identity, RBAC
+// ---------------------------------------------------------------------------
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  description String?
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  fullName     String?
+  staffNumber  String?     @unique
+  title        String?
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  passwordHash String?
+  roleId       String
+  role         Role        @relation(fields: [roleId], references: [id])
+  status       UserStatus  @default(ACTIVE)
+  tokenVersion Int         @default(0)
+  lastLoginAt  DateTime?
+
+  student              Student?
+  lecturer             Lecturer?
+  credentials          WebAuthnCredential[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]                 @relation("AuditActor")
+  deviceAuthorizations DeviceAuthorization[]      @relation("AuthCreator")
+  reviewedReplacements DeviceReplacementRequest[] @relation("ReplacementReviewer")
+  attendanceSessions   AttendanceSession[]        @relation("SessionLecturer")
+  createdQrTokens      QrToken[]                  @relation("QrCreator")
+  revokedQrTokens      QrToken[]                  @relation("QrRevoker")
+  correctedRecords     AttendanceRecord[]         @relation("RecordCorrector")
+  reviewedAttempts     CheckInAttempt[]           @relation("AttemptReviewer")
+  emergencyRevocations StudentDevice[]            @relation("DeviceRevoker")
+  staffInvitations     StaffInvitation[]          @relation("StaffInvitee")
+  sentInvitations      StaffInvitation[]          @relation("StaffInviter")
+  passwordResets       PasswordResetToken[]       @relation("PasswordResetTarget")
+  initiatedResets      PasswordResetToken[]       @relation("PasswordResetInitiator")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([roleId])
+  @@index([departmentId])
+}
+
+model StaffInvitation {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation("StaffInvitee", fields: [userId], references: [id], onDelete: Cascade)
+  email          String
+  tokenHash      String    @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  invitedById    String?
+  invitedBy      User?     @relation("StaffInviter", fields: [invitedById], references: [id])
+  deliveryStatus String    @default("NOT_SENT")
+  deliveryNote   String?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation("PasswordResetTarget", fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String    @unique
+  expiresAt     DateTime
+  usedAt        DateTime?
+  revokedAt     DateTime?
+  requestedByIp String?
+  initiatedById String?
+  initiatedBy   User?     @relation("PasswordResetInitiator", fields: [initiatedById], references: [id])
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Organisation structure
+// ---------------------------------------------------------------------------
+
+model Campus {
+  id              String       @id @default(uuid())
+  code            String       @unique
+  name            String
+  address         String?
+  latitude        Float?
+  longitude       Float?
+  geoRadiusMeters Int?
+  departments     Department[]
+  venues          Venue[]
+  students        Student[]
+  lecturers       Lecturer[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Department {
+  id        String     @id @default(uuid())
+  code      String     @unique
+  name      String
+  faculty   String?
+  campusId  String?
+  campus    Campus?    @relation(fields: [campusId], references: [id])
+  courses   Course[]
+  students  Student[]
+  lecturers Lecturer[]
+  users     User[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([campusId])
+}
+
+model Venue {
+  id                String              @id @default(uuid())
+  campusId          String
+  campus            Campus              @relation(fields: [campusId], references: [id])
+  name              String
+  roomNumber        String?
+  capacity          Int?
+  latitude          Float?
+  longitude         Float?
+  geoRadiusMeters   Int?
+  maxAccuracyMeters Int                 @default(80)
+  calibrationStatus String              @default("DEMO_PLACEHOLDER")
+  sessions          AttendanceSession[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([campusId])
+}
+
+// ---------------------------------------------------------------------------
+// People
+// ---------------------------------------------------------------------------
+
+model Student {
+  id                  String                     @id @default(uuid())
+  userId              String                     @unique
+  user                User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studentNumber       String                     @unique
+  firstName           String
+  lastName            String
+  phone               String?
+  program             String?
+  departmentId        String?
+  department          Department?                @relation(fields: [departmentId], references: [id])
+  campusId            String?
+  campus              Campus?                    @relation(fields: [campusId], references: [id])
+  yearLevel           Int?
+  status              ProfileStatus              @default(ACTIVE)
+  registrations       CourseRegistration[]
+  devices             StudentDevice[]
+  replacementRequests DeviceReplacementRequest[]
+  attendanceRecords   AttendanceRecord[]
+  checkInAttempts     CheckInAttempt[]
+  authorizations      DeviceAuthorization[]
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+
+  @@index([departmentId])
+  @@index([campusId])
+  @@index([status])
+}
+
+model Lecturer {
+  id           String        @id @default(uuid())
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  staffNumber  String        @unique
+  firstName    String
+  lastName     String
+  title        String?
+  departmentId String?
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  campusId     String?
+  campus       Campus?       @relation(fields: [campusId], references: [id])
+  status       ProfileStatus @default(ACTIVE)
+  courses      Course[]      @relation("CourseLecturer")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([departmentId])
+}
+
+// ---------------------------------------------------------------------------
+// Courses & registrations
+// ---------------------------------------------------------------------------
+
+model Course {
+  id            String               @id @default(uuid())
+  code          String               @unique
+  title         String
+  section       String?              @default("Section A")
+  credits       Int                  @default(3)
+  semester      String?
+  departmentId  String?
+  department    Department?          @relation(fields: [departmentId], references: [id])
+  lecturerId    String?
+  lecturer      Lecturer?            @relation("CourseLecturer", fields: [lecturerId], references: [id])
+  registrations CourseRegistration[]
+  sessions      AttendanceSession[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([departmentId])
+  @@index([lecturerId])
+}
+
+model CourseRegistration {
+  id         String             @id @default(uuid())
+  studentId  String
+  student    Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId   String
+  course     Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  semester   String
+  status     RegistrationStatus @default(ENROLLED)
+  grade      String?
+  enrolledAt DateTime           @default(now())
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([studentId, courseId, semester])
+  @@index([courseId, semester])
+}
+
+// ---------------------------------------------------------------------------
+// Attendance sessions, QR tokens
+// ---------------------------------------------------------------------------
+
+model AttendanceSession {
+  id                      String             @id @default(uuid())
+  courseId                String
+  course                  Course             @relation(fields: [courseId], references: [id])
+  semester                String?
+  lecturerId              String
+  lecturer                User               @relation("SessionLecturer", fields: [lecturerId], references: [id])
+  venueId                 String?
+  venue                   Venue?             @relation(fields: [venueId], references: [id])
+  title                   String?
+  scheduledStart          DateTime
+  scheduledEnd            DateTime
+  openedAt                DateTime?
+  closedAt                DateTime?
+  status                  SessionStatus      @default(SCHEDULED)
+  qrRefreshSeconds        Int                @default(30)
+  lateAfterMinutes        Int                @default(15)
+  requirePasskey          Boolean            @default(true)
+  requireLocation         Boolean            @default(true)
+  requireSelfie           Boolean            @default(false)
+  allowManualVerification Boolean            @default(true)
+  qrTokens                QrToken[]
+  checkInAttempts         CheckInAttempt[]
+  attendanceRecords       AttendanceRecord[]
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+
+  @@index([courseId])
+  @@index([lecturerId])
+  @@index([status])
+  @@index([scheduledStart])
+}
+
+model QrToken {
+  id              String            @id @default(uuid())
+  sessionId       String
+  session         AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tokenHash       String            @unique
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdById     String
+  createdBy       User              @relation("QrCreator", fields: [createdById], references: [id])
+  revokedById     String?
+  revokedBy       User?             @relation("QrRevoker", fields: [revokedById], references: [id])
+  checkInAttempts CheckInAttempt[]
+  createdAt       DateTime          @default(now())
+
+  @@index([sessionId])
+}
+
+// ---------------------------------------------------------------------------
+// WebAuthn / devices
+// ---------------------------------------------------------------------------
+
+model WebAuthnCredential {
+  id           String           @id @default(uuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String           @unique
+  publicKey    String
+  counter      BigInt           @default(0)
+  transports   String[]
+  deviceId     String?          @unique
+  device       StudentDevice?
+  status       CredentialStatus @default(ACTIVE)
+  createdAt    DateTime         @default(now())
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
+
+  checkInAttempts CheckInAttempt[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model StudentDevice {
+  id                  String                     @id @default(uuid())
+  studentId           String
+  student             Student                    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  userId              String
+  credentialId        String                     @unique
+  credential          WebAuthnCredential         @relation(fields: [credentialId], references: [id])
+  status              DeviceStatus               @default(PENDING)
+  deviceLabel         String?
+  platform            String?
+  userAgent           String?
+  backupState         String?
+  boundAt             DateTime?
+  activatedAt         DateTime?
+  revokedAt           DateTime?
+  revokedById         String?
+  revokedBy           User?                      @relation("DeviceRevoker", fields: [revokedById], references: [id])
+  revokeReason        String?
+  replacementRequests DeviceReplacementRequest[] @relation("OldDevice")
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+model DeviceAuthorization {
+  id          String    @id @default(uuid())
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  codeHash    String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdById String
+  createdBy   User      @relation("AuthCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@index([studentId])
+}
+
+model DeviceReplacementRequest {
+  id            String            @id @default(uuid())
+  studentId     String
+  student       Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type          ReplacementType
+  reason        String
+  status        ReplacementStatus @default(PENDING)
+  channel       RequestChannel    @default(ONLINE)
+  oldDeviceId   String?
+  oldDevice     StudentDevice?    @relation("OldDevice", fields: [oldDeviceId], references: [id])
+  requestedById String?
+  reviewedById  String?
+  reviewedBy    User?             @relation("ReplacementReviewer", fields: [reviewedById], references: [id])
+  reviewedAt    DateTime?
+  reviewNote    String?
+  completedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Check-in attempts & official attendance
+// ---------------------------------------------------------------------------
+
+model CheckInAttempt {
+  id                          String                @id @default(uuid())
+  sessionId                   String
+  session                     AttendanceSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  qrTokenId                   String?
+  qrToken                     QrToken?              @relation(fields: [qrTokenId], references: [id])
+  studentId                   String?
+  student                     Student?              @relation(fields: [studentId], references: [id])
+  credentialId                String?
+  credential                  WebAuthnCredential?   @relation(fields: [credentialId], references: [id])
+  deviceId                    String?
+  result                      CheckInResult
+  verificationState           VerificationState     @default(VERIFIED)
+  failureReason               AttemptFailureReason?
+  manualVerificationRequested Boolean               @default(false)
+  reviewNote                  String?
+  reviewedById                String?
+  reviewedBy                  User?                 @relation("AttemptReviewer", fields: [reviewedById], references: [id])
+  reviewedAt                  DateTime?
+  // Location evidence (a signal, not proof of presence)
+  latitude                    Float?
+  longitude                   Float?
+  accuracyMeters              Float?
+  locationVerified            Boolean               @default(false)
+  locationDistanceMeters      Float?
+  // Selfie evidence metadata (binary lives in private S3 object storage)
+  selfieObjectKey             String?
+  selfieMimeType              String?
+  selfieSizeBytes             Int?
+  selfieSha256                String?
+  selfieCapturedAt            DateTime?
+  ipAddress                   String?
+  userAgent                   String?
+  createdAt                   DateTime              @default(now())
+
+  attendanceRecord AttendanceRecord?
+
+  @@index([sessionId])
+  @@index([studentId])
+  @@index([verificationState])
+  @@index([createdAt])
+}
+
+model AttendanceRecord {
+  id               String            @id @default(uuid())
+  sessionId        String
+  session          AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId        String
+  student          Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status           AttendanceStatus
+  source           AttendanceSource  @default(CHECK_IN)
+  checkInAttemptId String?           @unique
+  checkInAttempt   CheckInAttempt?   @relation(fields: [checkInAttemptId], references: [id])
+  // Manual correction audit trail
+  correctedById    String?
+  correctedBy      User?             @relation("RecordCorrector", fields: [correctedById], references: [id])
+  correctionReason String?
+  correctedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// System settings, notifications & audit
+// ---------------------------------------------------------------------------
+
+model SystemSetting {
+  id                          String   @id @default("default")
+  defaultQrRefreshSeconds     Int      @default(30)
+  defaultGeoRadiusMeters      Int      @default(45)
+  defaultLateAfterMinutes     Int      @default(15)
+  semesterReplacementLimit    Int      @default(2)
+  enforceWebAuthnPasskey      Boolean  @default(true)
+  examEligibilityThresholdPct Int      @default(75)
+  activeSemester              String   @default("2026/2027-SEM1")
+  staffInvitationExpiryHours  Int      @default(72)
+  passwordResetExpiryMinutes  Int      @default(30)
+  updatedById                 String?
+  updatedAt                   DateTime @updatedAt
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType @default(INFO)
+  title     String
+  body      String?
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+}

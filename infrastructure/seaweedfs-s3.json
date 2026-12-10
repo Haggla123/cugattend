@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "cugattend_api",
+      "credentials": [
+        {
+          "accessKey": "cugattend_s3_key",
+          "secretKey": "cugattend_s3_secret_2026"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

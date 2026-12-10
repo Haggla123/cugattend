@@ -1,0 +1,20 @@
+{
+  "name": "cug-attend-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "infra:up": "docker compose -f infrastructure/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infrastructure/docker-compose.yml down",
+    "build:shared": "npm --prefix packages/shared run build",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "build": "npm run build:shared && npm run build:api && npm run build:web",
+    "db:migrate": "npm --prefix apps/api run prisma:deploy",
+    "db:seed": "npm --prefix apps/api run prisma:seed",
+    "bootstrap:admin": "npm --prefix apps/api run bootstrap:admin",
+    "test:api": "npm --prefix apps/api test",
+    "lint:web": "npm --prefix apps/web run lint"
+  }
+}

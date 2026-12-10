@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --cug-primary: #0F274A;
+  --cug-on-primary: #FFFFFF;
+  --cug-primary-container: #D7E3FF;
+  --cug-on-primary-container: #011B3E;
+  --cug-secondary: #B6191A;
+  --cug-on-secondary: #FFFFFF;
+  --cug-secondary-container: #FFDAD6;
+  --cug-on-secondary-container: #410002;
+  --cug-tertiary: #4A5F85;
+  --cug-tertiary-container: #ECF0FF;
+  --cug-error: #BA1A1A;
+  --cug-error-container: #FFDAD6;
+  --cug-on-error-container: #410002;
+  --cug-success: #15803D;
+  --cug-success-container: #DCFCE7;
+  --cug-on-success-container: #14532D;
+  --cug-warning: #B45309;
+  --cug-warning-container: #FEF3C7;
+  --cug-on-warning-container: #78350F;
+  --cug-info: #1D4ED8;
+  --cug-info-container: #DBEAFE;
+  --cug-on-info-container: #1E3A8A;
+  --cug-surface: #F3F5F9;
+  --cug-surface-lowest: #FFFFFF;
+  --cug-surface-low: #F8FAFC;
+  --cug-surface-container: #EEF2F7;
+  --cug-surface-high: #E2E8F0;
+  --cug-surface-highest: #CBD5E1;
+  --cug-on-surface: #0F172A;
+  --cug-on-surface-variant: #475569;
+  --cug-outline: #64748B;
+  --cug-outline-variant: #CBD5E1;
+}
+
+@theme inline {
+  --color-background: var(--cug-surface);
+  --color-foreground: var(--cug-on-surface);
+  --color-primary: var(--cug-primary);
+  --color-secondary: var(--cug-secondary);
+  --font-headline: var(--font-red-hat-text), "Red Hat Text", sans-serif;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
+  --font-mono: var(--font-spline-sans-mono), "Spline Sans Mono", monospace;
+}
+
+html,
+body {
+  background-color: #eef3f9;
+  color: var(--cug-on-surface);
+  font-family: var(--font-instrument-sans), "Instrument Sans", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 4% 0%, rgba(125, 211, 252, 0.18), transparent 38rem),
+    radial-gradient(ellipse at 96% 12%, rgba(182, 25, 26, 0.055), transparent 32rem),
+    linear-gradient(145deg, #f7f9fc 0%, #edf2f8 55%, #f6f7fa 100%);
+  background-attachment: fixed;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-radius: 0.75rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #5b8fc7 !important;
+  box-shadow: 0 0 0 3px rgba(91, 143, 199, 0.16);
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: #0f274a;
+  background: rgba(125, 211, 252, 0.36);
+}
+
+h1, h2, h3, .font-headline {
+  font-family: var(--font-red-hat-text), "Red Hat Text", sans-serif;
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-spline-sans-mono), "Spline Sans Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid #0F274A;
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+}
