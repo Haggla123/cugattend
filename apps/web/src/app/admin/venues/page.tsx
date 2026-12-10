@@ -140,22 +140,22 @@ export default function AdminVenuesPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Venue Name
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     GPS Coordinates
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Geofence Radius
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Capacity
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Calibration
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Action
                   </th>
                 </tr>
@@ -171,7 +171,7 @@ export default function AdminVenuesPage() {
                         ? `${v.latitude.toFixed(4)}, ${v.longitude.toFixed(4)}`
                         : 'Not calibrated'}
                     </td>
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#0F274A] tabular-nums">
+                    <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A] tabular-nums">
                       {v.geoRadiusMeters ?? 45}m (Configurable)
                     </td>
                     <td className="px-6 py-4 font-mono text-[12px] tabular-nums">

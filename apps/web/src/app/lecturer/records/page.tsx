@@ -103,19 +103,19 @@ export default function LecturerRecordsPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Student</th>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Course &amp; Topic</th>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Date</th>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Venue</th>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Status</th>
-                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Action</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Student</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Course &amp; Topic</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Date</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Venue</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Status</th>
+                  <th className="px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {rows.map((r) => (
                   <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="px-5 py-3.5">
-                      <p className="font-mono text-[12px] text-[#0F274A]">
+                      <p className="font-mono text-[12px] text-[#176B3A]">
                         {r.student.studentNumber}
                       </p>
                       <p className="text-[13px] text-[#1B1B1E]">

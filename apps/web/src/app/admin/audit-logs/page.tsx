@@ -74,12 +74,12 @@ export default function AdminAuditLogsPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Timestamp
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Actor</th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Event</th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Target</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Actor</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Event</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Target</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
@@ -91,7 +91,7 @@ export default function AdminAuditLogsPage() {
                     <td className="px-6 py-3.5 text-[13px] text-[#1B1B1E]">
                       {row.actor?.email ?? 'System'}
                     </td>
-                    <td className="px-6 py-3.5 font-mono text-[12px] text-[#0F274A]">
+                    <td className="px-6 py-3.5 font-mono text-[12px] text-[#176B3A]">
                       {row.action}
                     </td>
                     <td className="px-6 py-3.5 text-[12px] text-[#44474E]">

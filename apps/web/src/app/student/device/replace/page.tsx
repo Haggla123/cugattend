@@ -88,7 +88,7 @@ export default function DeviceReplacementRequestPage() {
       </section>
 
       <div className="bg-[#F5F3F6] border border-[#C4C6CF] rounded-[12px] p-4 flex items-start gap-3">
-        <KeyRound className="h-5 w-5 text-[#0F274A] shrink-0 mt-0.5" aria-hidden="true" />
+        <KeyRound className="h-5 w-5 text-[#176B3A] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <p className="text-[13px] font-semibold text-[#1B1B1E]">
             Temporary Registration Authorisation
@@ -123,7 +123,7 @@ export default function DeviceReplacementRequestPage() {
               key={opt.id}
               className={`flex items-center gap-3 p-3.5 rounded-[12px] bg-white cursor-pointer ${
                 reasonChoice === opt.id
-                  ? 'border-2 border-[#0F274A]'
+                  ? 'border-2 border-[#176B3A]'
                   : 'border border-[#C4C6CF]'
               }`}
             >
@@ -132,7 +132,7 @@ export default function DeviceReplacementRequestPage() {
                 name="reason"
                 checked={reasonChoice === opt.id}
                 onChange={() => setReasonChoice(opt.id)}
-                className="text-[#0F274A] focus:ring-[#0F274A]"
+                className="text-[#176B3A] focus:ring-[#176B3A]"
               />
               <span className="text-[14px] text-[#1B1B1E]">{opt.label}</span>
             </label>

@@ -45,7 +45,7 @@ export default function LecturerCoursesPage() {
             <Card key={course.id} className="p-6 flex flex-col justify-between gap-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[13px] font-semibold text-[#0F274A]">
+                  <span className="font-mono text-[13px] font-semibold text-[#176B3A]">
                     {course.code} · {course.section ?? 'Section A'}
                   </span>
                   <Badge variant={course.avgAttendancePct >= 75 ? 'success' : 'warning'}>

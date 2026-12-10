@@ -129,11 +129,11 @@ export default function LecturerReportsPage() {
                 return (
                   <Card
                     key={`${row.course.id}-${row.semester}`}
-                    className="p-5 space-y-4 border-t-[3px] border-t-[#0F274A]"
+                    className="p-5 space-y-4 border-t-[3px] border-t-[#176B3A]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="font-mono text-[13px] font-bold text-[#0F274A]">
+                        <span className="font-mono text-[13px] font-bold text-[#176B3A]">
                           {row.course.code ?? 'Course'}
                         </span>
                         <h2 className="text-[16px] font-bold text-[#0F172A]">
@@ -159,7 +159,7 @@ export default function LecturerReportsPage() {
                           title={`Late: ${row.counts.LATE}`}
                         />
                         <div
-                          className="h-full bg-[#1D4ED8]"
+                          className="h-full bg-[#A87500]"
                           style={{ width: `${excusedPct}%` }}
                           title={`Excused: ${row.counts.EXCUSED}`}
                         />
@@ -194,9 +194,9 @@ export default function LecturerReportsPage() {
                         <span className="text-[#991B1B] font-sans font-semibold">Absent</span>
                         <p className="font-bold text-[#B6191A] text-[14px]">{row.counts.ABSENT}</p>
                       </div>
-                      <div className="rounded-[8px] bg-[#DBEAFE]/60 py-1.5">
-                        <span className="text-[#1E3A8A] font-sans font-semibold">Excused</span>
-                        <p className="font-bold text-[#1D4ED8] text-[14px]">{row.counts.EXCUSED}</p>
+                      <div className="rounded-[8px] bg-[#FFF2C6]/60 py-1.5">
+                        <span className="text-[#664400] font-sans font-semibold">Excused</span>
+                        <p className="font-bold text-[#A87500] text-[14px]">{row.counts.EXCUSED}</p>
                       </div>
                     </div>
                   </Card>

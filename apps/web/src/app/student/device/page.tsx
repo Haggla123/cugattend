@@ -66,7 +66,7 @@ export default function StudentDevicePage() {
     return (
       <StudentMobileShell title="Registered Device" subtitle="Sign in required">
         <Card className="p-6 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D7E3FF] text-[#0F274A] flex items-center justify-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#DDF1E3] text-[#176B3A] flex items-center justify-center">
             <LogIn className="h-6 w-6" />
           </div>
           <h2 className="font-headline text-[18px] font-semibold">
@@ -118,9 +118,9 @@ export default function StudentDevicePage() {
       ) : (
         <>
           {openReplacement && (
-            <Card className="p-4 border-[#0F274A] bg-[#ECF0FF] flex items-center justify-between gap-3">
+            <Card className="p-4 border-[#176B3A] bg-[#EFF7F0] flex items-center justify-between gap-3">
               <div>
-                <p className="text-[13px] font-semibold text-[#0F274A]">
+                <p className="text-[13px] font-semibold text-[#176B3A]">
                   Replacement Request: {openReplacement.status}
                 </p>
                 <p className="text-[12px] text-[#44474E]">
@@ -138,7 +138,7 @@ export default function StudentDevicePage() {
           {latestDevice ? (
             <Card className="p-5 rounded-[16px] flex flex-col gap-4">
               <div className="flex items-center gap-3.5 pb-3 border-b border-[#C4C6CF]">
-                <div className="w-12 h-12 rounded-[10px] bg-[#D7E3FF] text-[#011B3E] flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-[10px] bg-[#DDF1E3] text-[#0C3B20] flex items-center justify-center shrink-0">
                   <Smartphone className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -208,7 +208,7 @@ export default function StudentDevicePage() {
 
           {/* Policy Note */}
           <div className="flex items-start gap-3 p-4 rounded-[12px] bg-[#F5F3F6] border border-[#C4C6CF]">
-            <Info className="h-5 w-5 text-[#0F274A] shrink-0 mt-0.5" aria-hidden="true" />
+            <Info className="h-5 w-5 text-[#176B3A] shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-[12px] text-[#44474E]">
               Initial policy allows one active primary device per student. Passkeys may be synced
               by your OS provider; replacing a lost, stolen, or upgraded smartphone requires ICT

@@ -139,9 +139,9 @@ function RegisterDeviceContent() {
         </div>
       ) : (
         <form onSubmit={handleRegister} className="space-y-4">
-          <div className="flex items-center gap-3 p-4 rounded-[12px] bg-[#D7E3FF]/50 border border-[#C4C6CF]">
-            <Smartphone className="h-6 w-6 text-[#0F274A] shrink-0" />
-            <p className="text-[13px] text-[#011B3E]">
+          <div className="flex items-center gap-3 p-4 rounded-[12px] bg-[#DDF1E3]/50 border border-[#C4C6CF]">
+            <Smartphone className="h-6 w-6 text-[#176B3A] shrink-0" />
+            <p className="text-[13px] text-[#0C3B20]">
               Enter the single-use authorisation code issued by ICT Directorate to bind this
               smartphone passkey.
             </p>

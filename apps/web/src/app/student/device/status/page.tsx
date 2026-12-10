@@ -92,7 +92,7 @@ export default function ReplacementRequestStatusPage() {
         <div className="flex flex-col gap-5">
           <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[12px] text-[#0F274A] tabular-nums">
+              <span className="font-mono text-[12px] text-[#176B3A] tabular-nums">
                 TICKET {latest.id.slice(0, 8).toUpperCase()}
               </span>
               <Badge

@@ -67,7 +67,7 @@ export default function StudentHistoryPage() {
     return (
       <StudentMobileShell title="Attendance History" subtitle="Sign in required">
         <Card className="p-6 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-full bg-[#D7E3FF] text-[#0F274A] flex items-center justify-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-[#DDF1E3] text-[#176B3A] flex items-center justify-center">
             <LogIn className="h-6 w-6" />
           </div>
           <div className="space-y-1">
@@ -94,7 +94,7 @@ export default function StudentHistoryPage() {
       title="Attendance History"
       subtitle={`${studentNum} · Sem 1`}
       rightSlot={
-        <span className="font-semibold text-[16px] text-[#0F274A] tabular-nums">
+        <span className="font-semibold text-[16px] text-[#176B3A] tabular-nums">
           {pct}%
         </span>
       }
@@ -106,14 +106,14 @@ export default function StudentHistoryPage() {
       ) : (
         <>
           {/* Summary Banner */}
-          <section className="bg-[#0F274A] text-white rounded-[12px] p-4 shadow-xs flex items-center justify-between gap-3">
+          <section className="bg-[#176B3A] text-white rounded-[12px] p-4 shadow-xs flex items-center justify-between gap-3">
             <div>
               <p className="text-[11px] font-semibold opacity-90">Semester Attendance</p>
               <p className="font-headline text-[24px] font-semibold tabular-nums mt-0.5">
                 {query.data?.summary.attended ?? 0} / {query.data?.summary.total ?? 0} Lectures
               </p>
             </div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#0F274A] text-[11px] font-semibold shrink-0">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white text-[#176B3A] text-[11px] font-semibold shrink-0">
               {pct >= 75 ? 'Good Standing' : 'Below 75%'}
             </span>
           </section>
@@ -125,7 +125,7 @@ export default function StudentHistoryPage() {
               onClick={() => setSelectedCourse('ALL')}
               className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                 selectedCourse === 'ALL'
-                  ? 'bg-[#0F274A] text-white'
+                  ? 'bg-[#176B3A] text-white'
                   : 'bg-white border border-[#C4C6CF] text-[#44474E]'
               }`}
             >
@@ -138,7 +138,7 @@ export default function StudentHistoryPage() {
                 onClick={() => setSelectedCourse(course.code)}
                 className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                   selectedCourse === course.code
-                    ? 'bg-[#0F274A] text-white'
+                    ? 'bg-[#176B3A] text-white'
                     : 'bg-white border border-[#C4C6CF] text-[#44474E]'
                 }`}
               >
@@ -156,7 +156,7 @@ export default function StudentHistoryPage() {
               {query.data!.pendingAttempts.map((att) => (
                 <Card key={att.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="font-mono text-[12px] text-[#0F274A]">
+                    <span className="font-mono text-[12px] text-[#176B3A]">
                       {att.session.course.code} · {att.session.course.title}
                     </span>
                     <p className="text-[12px] text-[#44474E]">
@@ -202,7 +202,7 @@ export default function StudentHistoryPage() {
                     className="p-4 flex items-start justify-between gap-3"
                   >
                     <div className="flex flex-col gap-1 min-w-0">
-                      <span className="font-mono text-[12px] text-[#0F274A] truncate">
+                      <span className="font-mono text-[12px] text-[#176B3A] truncate">
                         {rec.session.course.code} · {rec.session.course.title}
                       </span>
                       <p className="text-[12px] text-[#44474E]">

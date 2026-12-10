@@ -673,11 +673,11 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   const renderBrandHeader = (badge?: React.ReactNode) => (
     <header className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
-        <div className="w-10 h-10 rounded-[10px] bg-[#0F274A] flex items-center justify-center text-white shadow-xs">
+        <div className="w-10 h-10 rounded-[10px] bg-[#176B3A] flex items-center justify-center text-white shadow-xs">
           <GraduationCap className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <p className="font-headline text-[16px] font-bold text-[#0F274A] leading-tight">
+          <p className="font-headline text-[16px] font-bold text-[#176B3A] leading-tight">
             CUG Attend
           </p>
           <p className="text-[11px] font-medium text-[#475569]">Catholic University of Ghana</p>
@@ -697,7 +697,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             setScreen(backTo);
           }}
           aria-label={backLabel}
-          className="inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-full text-[#0F274A] hover:bg-[#E2E8F0] cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-full text-[#176B3A] hover:bg-[#E2E8F0] cursor-pointer transition-colors"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -707,7 +707,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
       </div>
       <div className="w-full h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#0F274A] to-[#1D4ED8] transition-all duration-200"
+          className="h-full rounded-full bg-gradient-to-r from-[#176B3A] to-[#A87500] transition-all duration-200"
           style={{ width: `${Math.round((step / totalSteps) * 100)}%` }}
         />
       </div>
@@ -716,11 +716,11 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
   const renderStudentConfirmationBanner = () =>
     eligibility?.student ? (
-      <Card className="p-4 bg-[#EFF6FF] border-[#93C5FD] flex items-center justify-between gap-3">
+      <Card className="p-4 bg-[#FFF8E1] border-[#D8C68E] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Badge variant="info">Record Found</Badge>
-            <span className="font-mono text-[12px] font-semibold text-[#0F274A] tabular-nums">
+            <span className="font-mono text-[12px] font-semibold text-[#176B3A] tabular-nums">
               {eligibility.student.studentNumber}
             </span>
           </div>
@@ -750,10 +750,10 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
     return (
       <div className="min-h-screen bg-[#F3F5F9] flex justify-center">
         <div className="w-full max-w-[420px] min-h-screen flex flex-col justify-center items-center px-5 gap-4 text-center">
-          <div className="w-14 h-14 rounded-full bg-[#E0E7FF] text-[#0F274A] flex items-center justify-center">
+          <div className="w-14 h-14 rounded-full bg-[#FFF2C6] text-[#176B3A] flex items-center justify-center">
             <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
           </div>
-          <p className="font-headline text-[18px] font-bold text-[#0F274A]">
+          <p className="font-headline text-[18px] font-bold text-[#176B3A]">
             Opening CUG Attend session...
           </p>
           <p className="text-[13px] text-[#475569]">Validating classroom QR token</p>
@@ -791,7 +791,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             </div>
 
             <Card className="p-4 space-y-3 border-[#CBD5E1]">
-              <p className="text-[12px] font-semibold text-[#0F274A]">
+              <p className="text-[12px] font-semibold text-[#176B3A]">
                 Have a refreshed QR token?
               </p>
               <div className="flex gap-2">
@@ -838,10 +838,10 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
             <main className="flex flex-col gap-5 flex-1">
               <section className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-bold uppercase tracking-wide text-[#1D4ED8]">
+                <span className="text-[12px] font-bold uppercase tracking-wide text-[#A87500]">
                   QR Code Verified
                 </span>
-                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#176B3A]">
                   Ready to check in to lecture
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -849,7 +849,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 </p>
               </section>
 
-              <Card className="p-5 flex flex-col gap-4 rounded-[16px] border-t-[4px] border-t-[#0F274A]">
+              <Card className="p-5 flex flex-col gap-4 rounded-[16px] border-t-[4px] border-t-[#176B3A]">
                 <header className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
                   <div className="flex flex-col gap-1">
                     <span className="font-mono text-[12px] font-semibold text-[#B6191A] tabular-nums">
@@ -866,7 +866,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
                 <div className="grid grid-cols-1 gap-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-[8px] bg-[#E0E7FF] text-[#0F274A] flex items-center justify-center shrink-0">
+                    <div className="h-9 w-9 rounded-[8px] bg-[#FFF2C6] text-[#176B3A] flex items-center justify-center shrink-0">
                       <User className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -909,17 +909,17 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               </Card>
 
               <Card className="p-4 bg-white/80 rounded-[12px] flex flex-col gap-2.5">
-                <p className="text-[12px] font-semibold text-[#0F274A]">
+                <p className="text-[12px] font-semibold text-[#176B3A]">
                   What happens next
                 </p>
                 <div className="grid grid-cols-2 gap-2.5 text-[12px] text-[#475569]">
                   <div className="flex items-center gap-2">
-                    <BadgeCheck className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                    <BadgeCheck className="h-4 w-4 text-[#A87500] shrink-0" />
                     <span>Student ID check</span>
                   </div>
                   {session.requirePasskey !== false && (
                     <div className="flex items-center gap-2">
-                      <Fingerprint className="h-4 w-4 text-[#0F274A] shrink-0" />
+                      <Fingerprint className="h-4 w-4 text-[#176B3A] shrink-0" />
                       <span>Device passkey</span>
                     </div>
                   )}
@@ -939,12 +939,12 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               </Card>
               {Object.keys(stageTimings).length > 0 && (
                 <Card className="p-4">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-[#0F274A]">Measured check-in timings</h2>
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-[#176B3A]">Measured check-in timings</h2>
                   <p className="mt-1 text-[11px] text-slate-500">Browser wall-clock measurements for this device and network. Passkey and selfie stages include time spent completing each action.</p>
                   <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {Object.entries(stageTimings).map(([label, duration]) => (
                       <div key={label} className="flex items-center justify-between gap-3 rounded-xl bg-white/65 px-3 py-2 text-xs">
-                        <dt className="text-slate-600">{label}</dt><dd className="font-mono font-semibold tabular-nums text-[#0F274A]">{duration.toFixed(1)} ms</dd>
+                        <dt className="text-slate-600">{label}</dt><dd className="font-mono font-semibold tabular-nums text-[#176B3A]">{duration.toFixed(1)} ms</dd>
                       </div>
                     ))}
                   </dl>
@@ -967,7 +967,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             {renderProgressHeader(getStepNumber('ID'), 'LANDING', 'Back to session')}
             <main className="flex flex-col gap-5 flex-1">
               <section className="flex flex-col gap-1.5">
-                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#176B3A]">
                   Enter your Student ID
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -982,7 +982,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               {stepError && <ErrorBanner title="Eligibility Check" message={stepError} />}
 
               <form id="student-id-form" onSubmit={handleVerifyEligibility} className="space-y-4">
-                <Card className="p-5 rounded-[16px] flex flex-col gap-3 border-t-[3px] border-t-[#0F274A]">
+                <Card className="p-5 rounded-[16px] flex flex-col gap-3 border-t-[3px] border-t-[#176B3A]">
                   <label className="flex flex-col gap-1.5">
                     <span className="text-[12px] font-semibold text-[#0F172A]">
                       University Student ID Number
@@ -994,7 +994,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                       value={studentNumber}
                       onChange={(e) => setStudentNumber(e.target.value)}
                       placeholder="e.g. CUG/23/0418"
-                      className="w-full h-12 px-3.5 rounded-[8px] border border-[#CBD5E1] bg-white font-mono text-[15px] text-[#0F172A] uppercase focus:border-[#0F274A] focus:outline-none focus:ring-2 focus:ring-[#0F274A]/15"
+                      className="w-full h-12 px-3.5 rounded-[8px] border border-[#CBD5E1] bg-white font-mono text-[15px] text-[#0F172A] uppercase focus:border-[#176B3A] focus:outline-none focus:ring-2 focus:ring-[#176B3A]/15"
                     />
                     <span className="text-[12px] text-[#64748B]">
                       Enter only your university index/student ID number.
@@ -1023,10 +1023,10 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
           <>
             {renderProgressHeader(getStepNumber('ID'), 'ID_ENTRY', 'Cancel')}
             <main className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[#E0E7FF] text-[#0F274A] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[#FFF2C6] text-[#176B3A] flex items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
               </div>
-              <h1 className="font-headline text-[22px] font-bold text-[#0F274A]">
+              <h1 className="font-headline text-[22px] font-bold text-[#176B3A]">
                 Verifying student record
               </h1>
               <p className="text-[14px] text-[#475569] max-w-xs">
@@ -1048,7 +1048,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 <div className="flex items-center gap-2">
                   <Badge variant="info">First-Time Registration</Badge>
                 </div>
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Register &amp; bind this smartphone
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1061,9 +1061,9 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
               {stepError && <ErrorBanner title="Device Binding Failed" message={stepError} />}
 
-              <Card className="p-5 rounded-[16px] space-y-3.5 border-t-[3px] border-t-[#1D4ED8]">
+              <Card className="p-5 rounded-[16px] space-y-3.5 border-t-[3px] border-t-[#A87500]">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-[10px] bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-[10px] bg-[#FFF2C6] text-[#A87500] flex items-center justify-center shrink-0">
                     <Smartphone className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <div>
@@ -1095,7 +1095,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ShieldCheck className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+                    <ShieldCheck className="h-4 w-4 text-[#A87500] shrink-0 mt-0.5" />
                     <span>
                       CUG Attend never asks for your phone PIN and never stores private keys or
                       biometric data.
@@ -1129,7 +1129,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                   <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
                 </div>
                 <Badge variant="success">Device Bound</Badge>
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Smartphone registered!
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1235,14 +1235,14 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             {renderProgressHeader(getStepNumber('DEVICE'), 'ID_ENTRY', 'Back to Student ID')}
             <main className="flex flex-col gap-4 flex-1 justify-center">
               <section className="flex flex-col items-center text-center gap-3">
-                <div className="w-18 h-18 rounded-full bg-[#E0E7FF] text-[#0F274A] border border-[#C7D2FE] flex items-center justify-center">
+                <div className="w-18 h-18 rounded-full bg-[#FFF2C6] text-[#176B3A] border border-[#F3E3AA] flex items-center justify-center">
                   <Fingerprint className="h-9 w-9" aria-hidden="true" />
                 </div>
                 <Badge variant="success">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   Device Already Registered
                 </Badge>
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Authenticate your phone
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1302,11 +1302,11 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             )}
             <main className="flex flex-col gap-5 flex-1 justify-center">
               <section className="flex flex-col items-center text-center gap-4">
-                <div className="w-20 h-20 rounded-full bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-[#FFF2C6] text-[#A87500] flex items-center justify-center">
                   <Navigation className="h-9 w-9" aria-hidden="true" />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                  <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                     Confirm lecture hall location
                   </h1>
                   <p className="text-[14px] text-[#475569]">
@@ -1354,7 +1354,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             )}
             <main className="flex flex-col gap-5 flex-1">
               <section className="flex flex-col gap-1.5">
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Lecture hall location verified
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1486,7 +1486,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             )}
             <main className="flex flex-col gap-4 flex-1">
               <section className="flex flex-col gap-1">
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Capture attendance selfie
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1497,7 +1497,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
               {cameraError && <ErrorBanner title="Camera Access" message={cameraError} />}
 
-              <div className="relative w-full aspect-[3/4] rounded-[16px] overflow-hidden bg-[#0F172A] border-2 border-[#0F274A] shadow-md flex items-center justify-center">
+              <div className="relative w-full aspect-[3/4] rounded-[16px] overflow-hidden bg-[#0F172A] border-2 border-[#176B3A] shadow-md flex items-center justify-center">
                 {!cameraError ? (
                   <video
                     ref={videoRef}
@@ -1566,7 +1566,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             {renderProgressHeader(getStepNumber('SELFIE'), 'SELFIE_CAPTURE', 'Back to camera')}
             <main className="flex flex-col gap-4 flex-1">
               <section className="flex flex-col gap-1">
-                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[25px] font-bold leading-tight text-[#176B3A]">
                   Review your selfie
                 </h1>
                 <p className="text-[14px] text-[#475569]">
@@ -1619,10 +1619,10 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
           <>
             <div />
             <main className="flex flex-col items-center justify-center text-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-[#E0E7FF] text-[#0F274A] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-[#FFF2C6] text-[#176B3A] flex items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
               </div>
-              <h1 className="font-headline text-[22px] font-bold text-[#0F274A]">
+              <h1 className="font-headline text-[22px] font-bold text-[#176B3A]">
                 Recording your attendance
               </h1>
               <p className="text-[14px] text-[#475569] max-w-xs">
@@ -1668,7 +1668,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 >
                   <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
                 </div>
-                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#0F274A]">
+                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#176B3A]">
                   {submitOutcome.result === 'PENDING_REVIEW'
                     ? 'Manual Review Submitted'
                     : 'Attendance Recorded'}
@@ -1686,7 +1686,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                       Confirmation Reference
                     </p>
-                    <p className="font-mono text-[15px] font-bold text-[#0F274A] tabular-nums">
+                    <p className="font-mono text-[15px] font-bold text-[#176B3A] tabular-nums">
                       {submitOutcome.confirmationReference ??
                         `CASE-${submitOutcome.attemptId?.slice(0, 8).toUpperCase()}`}
                     </p>
@@ -1716,7 +1716,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[13px]">
                   <span className="font-semibold text-[#475569]">Student ID</span>
-                  <span className="font-mono font-semibold text-[#0F274A] tabular-nums">
+                  <span className="font-mono font-semibold text-[#176B3A] tabular-nums">
                     {eligibility?.student?.studentNumber}
                   </span>
                 </div>

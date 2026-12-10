@@ -212,7 +212,7 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
         sess && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Large QR Code Panel */}
-            <Card className="lg:col-span-5 p-6 rounded-[16px] flex flex-col items-center justify-between gap-5 border-t-[4px] border-t-[#0F274A]">
+            <Card className="lg:col-span-5 p-6 rounded-[16px] flex flex-col items-center justify-between gap-5 border-t-[4px] border-t-[#176B3A]">
               <div className="w-full flex items-center justify-between">
                 <Badge variant="navy">Dynamic QR Code</Badge>
                 <Badge variant={sess.status === 'OPEN' ? 'success' : 'neutral'} className="font-mono tabular-nums">
@@ -220,9 +220,9 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
                 </Badge>
               </div>
 
-              <div className="p-4 bg-white border-2 border-[#0F274A] rounded-[14px] shadow-sm">
+              <div className="p-4 bg-white border-2 border-[#176B3A] rounded-[14px] shadow-sm">
                 {sess.status === 'OPEN' && checkInUrl ? (
-                  <QRCodeSVG value={checkInUrl} size={220} level="M" fgColor="#0F274A" />
+                  <QRCodeSVG value={checkInUrl} size={220} level="M" fgColor="#176B3A" />
                 ) : (
                   <div className="w-[220px] h-[220px] flex items-center justify-center text-center text-[13px] text-[#475569] bg-[#F8FAFC] rounded-[8px] p-4">
                     {sess.status === 'OPEN'
@@ -236,7 +236,7 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
                 <div className="w-full space-y-2.5">
                   <div className="w-full h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#0F274A] to-[#1D4ED8] transition-all duration-1000"
+                      className="h-full rounded-full bg-gradient-to-r from-[#176B3A] to-[#A87500] transition-all duration-1000"
                       style={{
                         width: `${Math.round((secondsToRefresh / (sess.qrRefreshSeconds || 30)) * 100)}%`,
                       }}
@@ -246,7 +246,7 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
                     <Link
                       href={`/check-in/${qrToken}`}
                       target="_blank"
-                      className="font-mono text-[11px] text-[#1D4ED8] hover:underline truncate"
+                      className="font-mono text-[11px] text-[#A87500] hover:underline truncate"
                     >
                       /check-in/{qrToken.slice(0, 12)}...
                     </Link>
@@ -282,7 +282,7 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
                   subtext={
                     <Link
                       href="/lecturer/pending"
-                      className="font-semibold text-[#0F274A] hover:underline"
+                      className="font-semibold text-[#176B3A] hover:underline"
                     >
                       Flagged GPS / Selfie →
                     </Link>
@@ -303,7 +303,7 @@ function ActiveSessionInner({ sessionId }: { sessionId: string }) {
 
               <Card className="overflow-hidden flex-1">
                 <header className="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
-                  <h2 className="font-headline text-[16px] font-bold text-[#0F274A]">
+                  <h2 className="font-headline text-[16px] font-bold text-[#176B3A]">
                     Latest Check-Ins
                   </h2>
                   <Link href={`/lecturer/sessions/${sessionId}/monitoring`}>

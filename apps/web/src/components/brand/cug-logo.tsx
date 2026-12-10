@@ -15,7 +15,7 @@ export function CugLogo({
       <div
         className={cn(
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]',
-          inverted ? 'bg-white text-[#0F274A]' : 'bg-[#0F274A] text-white',
+          inverted ? 'bg-white text-[#A87500]' : 'bg-[#176B3A] text-[#FCD34D]',
         )}
       >
         <GraduationCap className="h-5 w-5" aria-hidden="true" />
@@ -25,7 +25,7 @@ export function CugLogo({
           <p
             className={cn(
               'font-headline text-[16px] font-bold leading-tight',
-              inverted ? 'text-white' : 'text-[#0F274A]',
+              inverted ? 'text-white' : 'text-[#176B3A]',
             )}
           >
             CUG Attend
@@ -33,7 +33,7 @@ export function CugLogo({
           <p
             className={cn(
               'truncate text-[12px]',
-              inverted ? 'text-[#D7E3FF]' : 'text-[#44474E]',
+              inverted ? 'text-[#DDF1E3]' : 'text-[#44474E]',
             )}
           >
             {subtitle}

@@ -79,13 +79,13 @@ export default function AdminReportsPage() {
                       ? 'bg-[#D97706]'
                       : 'bg-[#B6191A]';
                 return (
-                  <Card key={dept.id} className="p-6 space-y-3 border-t-[3px] border-t-[#0F274A]">
+                  <Card key={dept.id} className="p-6 space-y-3 border-t-[3px] border-t-[#176B3A]">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
                           {dept.faculty}
                         </p>
-                        <h2 className="font-headline text-[18px] font-bold text-[#0F274A]">
+                        <h2 className="font-headline text-[18px] font-bold text-[#176B3A]">
                           {dept.name} ({dept.code})
                         </h2>
                       </div>

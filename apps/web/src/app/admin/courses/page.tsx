@@ -113,14 +113,14 @@ export default function AdminCoursesPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Code</th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Code</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Course Title
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Lead Lecturer
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Enrolled
                   </th>
                 </tr>
@@ -128,7 +128,7 @@ export default function AdminCoursesPage() {
               <tbody className="divide-y divide-[#E2E8F0]">
                 {(query.data ?? []).map((c) => (
                   <tr key={c.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="px-6 py-4 font-mono text-[13px] font-semibold text-[#0F274A]">
+                    <td className="px-6 py-4 font-mono text-[13px] font-semibold text-[#176B3A]">
                       {c.code}
                     </td>
                     <td className="px-6 py-4 text-[14px] text-[#1B1B1E]">

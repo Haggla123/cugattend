@@ -11,11 +11,11 @@ type BadgeVariant =
   | 'outline';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  navy: 'bg-[#E0E7FF] text-[#0F274A] border border-[#C7D2FE]',
+  navy: 'bg-[#FFF2C6] text-[#176B3A] border border-[#F3E3AA]',
   success: 'bg-[#DCFCE7] text-[#14532D] border border-[#86EFAC]',
   warning: 'bg-[#FEF3C7] text-[#78350F] border border-[#FCD34D]',
   danger: 'bg-[#FEE2E2] text-[#991B1B] border border-[#FCA5A5]',
-  info: 'bg-[#DBEAFE] text-[#1E3A8A] border border-[#93C5FD]',
+  info: 'bg-[#FFF2C6] text-[#664400] border border-[#D8C68E]',
   neutral: 'bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]',
   outline: 'bg-white border border-[#CBD5E1] text-[#334155]',
 };

@@ -140,7 +140,7 @@ export default function PendingVerificationCasesPage() {
             >
               <div className="flex flex-col gap-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="font-mono text-[12px] text-[#0F274A] tabular-nums">
+                  <span className="font-mono text-[12px] text-[#176B3A] tabular-nums">
                     {item.student?.studentNumber ?? 'UNKNOWN'}
                   </span>
                   <h2 className="text-[16px] font-semibold text-[#1B1B1E]">

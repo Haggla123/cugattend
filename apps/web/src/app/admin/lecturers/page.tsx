@@ -123,23 +123,23 @@ export default function AdminLecturersPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Staff ID
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Name</th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Name</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Department
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Assigned Courses
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Status</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {(query.data ?? []).map((l) => (
                   <tr key={l.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#0F274A]">
+                    <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A]">
                       {l.staffNumber}
                     </td>
                     <td className="px-6 py-4 text-[14px] font-medium text-[#1B1B1E]">
@@ -149,7 +149,7 @@ export default function AdminLecturersPage() {
                     <td className="px-6 py-4 text-[13px] text-[#44474E]">
                       {l.department?.name ?? 'General'}
                     </td>
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#0F274A]">
+                    <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A]">
                       {l.courses.length > 0
                         ? l.courses.map((c) => c.code).join(', ')
                         : 'None assigned'}

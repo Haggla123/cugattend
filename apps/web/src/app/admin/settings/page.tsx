@@ -243,7 +243,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) =>
                   setDraft((p) => ({ ...p, enforceWebAuthnPasskey: e.target.checked }))
                 }
-                className="w-5 h-5 rounded text-[#0F274A]"
+                className="w-5 h-5 rounded text-[#176B3A]"
               />
             </label>
           </Card>

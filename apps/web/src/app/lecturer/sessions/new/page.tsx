@@ -137,7 +137,7 @@ function CreateSessionWizard() {
           <span
             className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
               step === 1
-                ? 'bg-[#0F274A] text-white'
+                ? 'bg-[#176B3A] text-white'
                 : 'bg-[#DCFCE7] text-[#14532D]'
             }`}
           >
@@ -146,7 +146,7 @@ function CreateSessionWizard() {
           <span
             className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
               step === 2
-                ? 'bg-[#0F274A] text-white'
+                ? 'bg-[#176B3A] text-white'
                 : step > 2
                   ? 'bg-[#DCFCE7] text-[#14532D]'
                   : 'bg-[#EFEDF1] text-[#44474E]'
@@ -156,7 +156,7 @@ function CreateSessionWizard() {
           </span>
           <span
             className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
-              step === 3 ? 'bg-[#0F274A] text-white' : 'bg-[#EFEDF1] text-[#44474E]'
+              step === 3 ? 'bg-[#176B3A] text-white' : 'bg-[#EFEDF1] text-[#44474E]'
             }`}
           >
             3. Security
@@ -279,12 +279,12 @@ function CreateSessionWizard() {
                       onClick={() => setVenueId(v.id)}
                       className={`p-4 rounded-[12px] text-left flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                         active
-                          ? 'border-2 border-[#0F274A] bg-[#ECF0FF]'
+                          ? 'border-2 border-[#176B3A] bg-[#EFF7F0]'
                           : 'border border-[#C4C6CF] bg-white hover:bg-[#F5F3F6]'
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <MapPin className="h-5 w-5 text-[#0F274A] mt-0.5 shrink-0" />
+                        <MapPin className="h-5 w-5 text-[#176B3A] mt-0.5 shrink-0" />
                         <div>
                           <p className="text-[15px] font-semibold text-[#1B1B1E]">
                             {v.name} {v.roomNumber ? `(${v.roomNumber})` : ''}
@@ -301,7 +301,7 @@ function CreateSessionWizard() {
                         {v.calibrationStatus === 'DEMO_PLACEHOLDER' && (
                           <Badge variant="warning">Demo GPS</Badge>
                         )}
-                        {active && <CheckCircle2 className="h-5 w-5 text-[#0F274A]" />}
+                        {active && <CheckCircle2 className="h-5 w-5 text-[#176B3A]" />}
                       </div>
                     </button>
                   );
@@ -388,7 +388,7 @@ function CreateSessionWizard() {
                     type="checkbox"
                     checked={requirePasskey}
                     onChange={(e) => setRequirePasskey(e.target.checked)}
-                    className="w-5 h-5 rounded text-[#0F274A]"
+                    className="w-5 h-5 rounded text-[#176B3A]"
                   />
                 </label>
 
@@ -405,7 +405,7 @@ function CreateSessionWizard() {
                     type="checkbox"
                     checked={requireLocation}
                     onChange={(e) => setRequireLocation(e.target.checked)}
-                    className="w-5 h-5 rounded text-[#0F274A]"
+                    className="w-5 h-5 rounded text-[#176B3A]"
                   />
                 </label>
 
@@ -422,7 +422,7 @@ function CreateSessionWizard() {
                     type="checkbox"
                     checked={requireSelfie}
                     onChange={(e) => setRequireSelfie(e.target.checked)}
-                    className="w-5 h-5 rounded text-[#0F274A]"
+                    className="w-5 h-5 rounded text-[#176B3A]"
                   />
                 </label>
 
@@ -439,7 +439,7 @@ function CreateSessionWizard() {
                     type="checkbox"
                     checked={allowManualVerification}
                     onChange={(e) => setAllowManualVerification(e.target.checked)}
-                    className="w-5 h-5 rounded text-[#0F274A]"
+                    className="w-5 h-5 rounded text-[#176B3A]"
                   />
                 </label>
               </div>

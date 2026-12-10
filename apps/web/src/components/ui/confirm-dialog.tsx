@@ -46,7 +46,7 @@ export function ConfirmDialog({
                   ? 'bg-[#FEE2E2] text-[#B6191A]'
                   : variant === 'success'
                     ? 'bg-[#DCFCE7] text-[#15803D]'
-                    : 'bg-[#E0E7FF] text-[#0F274A]'
+                    : 'bg-[#FFF2C6] text-[#176B3A]'
               }`}
             >
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />

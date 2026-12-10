@@ -107,19 +107,19 @@ function CourseDetailsInner({ courseId }: { courseId: string }) {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                     <tr>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Topic / Week
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Date &amp; Time
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Venue
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Attendance
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Status
                       </th>
                     </tr>
@@ -130,7 +130,7 @@ function CourseDetailsInner({ courseId }: { courseId: string }) {
                         <td className="px-6 py-4 text-[14px] font-medium text-[#1B1B1E]">
                           <Link
                             href={`/lecturer/sessions/${s.id}`}
-                            className="text-[#0F274A] hover:underline"
+                            className="text-[#176B3A] hover:underline"
                           >
                             {s.title ?? 'Lecture Session'}
                           </Link>
@@ -181,16 +181,16 @@ function CourseDetailsInner({ courseId }: { courseId: string }) {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                     <tr>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Student ID
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Student Name
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Attended
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Rate
                       </th>
                     </tr>
@@ -198,7 +198,7 @@ function CourseDetailsInner({ courseId }: { courseId: string }) {
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {data.enrolledStudents.map((row) => (
                       <tr key={row.student.id} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="px-6 py-3.5 font-mono text-[12px] text-[#0F274A]">
+                        <td className="px-6 py-3.5 font-mono text-[12px] text-[#176B3A]">
                           {row.student.studentNumber}
                         </td>
                         <td className="px-6 py-3.5 text-[14px]">

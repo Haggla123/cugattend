@@ -97,7 +97,7 @@ function AdminDevicesInner() {
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-2 rounded-full text-[12px] font-semibold cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#0F274A] text-white'
+                  ? 'bg-[#176B3A] text-white'
                   : 'bg-white border border-[#C4C6CF] text-[#1B1B1E]'
               }`}
             >
@@ -120,11 +120,11 @@ function AdminDevicesInner() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((dev) => (
-            <Card key={dev.id} className="p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#0F274A]">
+            <Card key={dev.id} className="p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#176B3A]">
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="font-mono text-[12px] text-[#0F274A]">
+                    <span className="font-mono text-[12px] text-[#176B3A]">
                       {dev.student.studentNumber}
                     </span>
                     <h2 className="text-[17px] font-semibold text-[#1B1B1E]">

@@ -226,7 +226,7 @@ export function DashboardShell({
               Access Restricted
             </h1>
             <p className="text-[14px] text-[#475569]">
-              Signed in as <span className="font-mono text-[#0F274A]">{user.email}</span> (
+              Signed in as <span className="font-mono text-[#176B3A]">{user.email}</span> (
               {user.role}), which does not have permission to access {portalLabel}.
             </p>
           </div>
@@ -272,7 +272,7 @@ export function DashboardShell({
               active && item.danger
                 ? 'bg-[#B6191A] text-white shadow-xs'
                 : active
-                  ? 'bg-white text-[#0F274A] shadow-xs'
+                  ? 'bg-white text-[#176B3A] shadow-xs'
                   : item.danger
                     ? 'text-[#FECACA] hover:bg-[#B6191A]/25 hover:text-white'
                     : 'text-[#CBD5E1] hover:bg-white/10 hover:text-white',
@@ -294,7 +294,7 @@ export function DashboardShell({
                       ? 'text-white'
                       : item.danger
                         ? 'text-[#FCA5A5]'
-                        : 'text-[#93C5FD] group-hover:text-white',
+                        : 'text-[#D8C68E] group-hover:text-white',
                 )}
                 aria-hidden="true"
               />
@@ -327,7 +327,7 @@ export function DashboardShell({
           <p className="truncate text-[13px] font-semibold text-white">
             {user.email.split('@')[0]}
           </p>
-          <p className="truncate text-[11px] text-[#93C5FD] font-medium">{user.role}</p>
+          <p className="truncate text-[11px] text-[#D8C68E] font-medium">{user.role}</p>
         </div>
       </div>
       <button
@@ -351,7 +351,7 @@ export function DashboardShell({
       {/* Stationary Fixed Desktop Sidebar */}
       <aside
         data-testid="desktop-sidebar"
-        className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 flex-col justify-between bg-[#0F274A]/95 backdrop-blur-2xl text-white border-r border-white/10 p-4 overflow-y-auto no-print shadow-[8px_0_40px_-22px_rgba(15,39,74,0.75)]"
+        className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 flex-col justify-between bg-[#176B3A]/95 backdrop-blur-2xl text-white border-r border-white/10 p-4 overflow-y-auto no-print shadow-[8px_0_40px_-22px_rgba(15,39,74,0.75)]"
       >
         <div className="flex flex-col gap-5">
           <Link href={portalHomeHref} className="flex items-center gap-2.5 px-2 pt-1 pb-2 border-b border-white/10">
@@ -366,7 +366,7 @@ export function DashboardShell({
               <p className="font-headline text-[16px] font-bold leading-tight text-white">
                 CUG Attend
               </p>
-              <p className="text-[11px] font-medium text-[#93C5FD] truncate">{portalLabel}</p>
+              <p className="text-[11px] font-medium text-[#D8C68E] truncate">{portalLabel}</p>
             </div>
           </Link>
           {renderNav()}
@@ -383,7 +383,7 @@ export function DashboardShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between bg-[#0F274A]/95 backdrop-blur-2xl text-white p-4 shadow-2xl overflow-y-auto">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between bg-[#176B3A]/95 backdrop-blur-2xl text-white p-4 shadow-2xl overflow-y-auto">
             <div className="space-y-4">
               <div className="flex items-center justify-between px-1 pb-3 border-b border-white/15">
                 <div className="flex items-center gap-2.5">
@@ -398,7 +398,7 @@ export function DashboardShell({
                     <p className="font-headline text-[15px] font-bold text-white leading-tight">
                       CUG Attend
                     </p>
-                    <p className="text-[11px] text-[#93C5FD]">{portalLabel}</p>
+                    <p className="text-[11px] text-[#D8C68E]">{portalLabel}</p>
                   </div>
                 </div>
                 <button
@@ -431,13 +431,13 @@ export function DashboardShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[8px] border border-[#CBD5E1] bg-white text-[#0F274A] hover:bg-[#F1F5F9] cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[8px] border border-[#CBD5E1] bg-white text-[#176B3A] hover:bg-[#F1F5F9] cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="font-headline text-[21px] sm:text-[24px] font-bold tracking-[-0.2px] text-[#0F274A] truncate">
+                <h1 className="font-headline text-[21px] sm:text-[24px] font-bold tracking-[-0.2px] text-[#176B3A] truncate">
                   {pageTitle}
                 </h1>
                 <Badge

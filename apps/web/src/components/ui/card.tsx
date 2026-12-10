@@ -27,9 +27,9 @@ const STAT_TONE_CLASSES: Record<
   { border: string; iconBg: string; valueText: string }
 > = {
   navy: {
-    border: 'border-t-[3px] border-t-[#0F274A]',
-    iconBg: 'bg-[#E0E7FF] text-[#0F274A]',
-    valueText: 'text-[#0F274A]',
+    border: 'border-t-[3px] border-t-[#176B3A]',
+    iconBg: 'bg-[#FFF2C6] text-[#176B3A]',
+    valueText: 'text-[#176B3A]',
   },
   green: {
     border: 'border-t-[3px] border-t-[#15803D]',
@@ -47,9 +47,9 @@ const STAT_TONE_CLASSES: Record<
     valueText: 'text-[#B6191A]',
   },
   blue: {
-    border: 'border-t-[3px] border-t-[#1D4ED8]',
-    iconBg: 'bg-[#DBEAFE] text-[#1D4ED8]',
-    valueText: 'text-[#1E3A8A]',
+    border: 'border-t-[3px] border-t-[#A87500]',
+    iconBg: 'bg-[#FFF2C6] text-[#A87500]',
+    valueText: 'text-[#664400]',
   },
 };
 

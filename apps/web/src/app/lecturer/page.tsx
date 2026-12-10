@@ -87,7 +87,7 @@ export default function LecturerOverviewPage() {
               subtext={
                 <Link
                   href="/lecturer/pending"
-                  className="font-semibold text-[#0F274A] hover:text-[#B6191A] hover:underline"
+                  className="font-semibold text-[#176B3A] hover:text-[#B6191A] hover:underline"
                 >
                   Review verification queue →
                 </Link>
@@ -105,11 +105,11 @@ export default function LecturerOverviewPage() {
 
           {/* Live Session Banner */}
           {activeSession && (
-            <section className="bg-gradient-to-r from-[#0F274A] to-[#1B3A6B] text-white rounded-[16px] p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-[5px] border-l-[#B6191A]">
+            <section className="bg-gradient-to-r from-[#176B3A] to-[#14532D] text-white rounded-[16px] p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-[5px] border-l-[#B6191A]">
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] ring-4 ring-[#22C55E]/25" aria-hidden="true" />
-                  <span className="text-[12px] font-bold uppercase tracking-wide text-[#93C5FD]">
+                  <span className="text-[12px] font-bold uppercase tracking-wide text-[#D8C68E]">
                     Session In Progress · {activeSession.venue?.name ?? 'Main Venue'}
                   </span>
                 </div>
@@ -140,7 +140,7 @@ export default function LecturerOverviewPage() {
             <Card className="p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-headline text-[17px] font-bold text-[#0F274A]">
+                  <h2 className="font-headline text-[17px] font-bold text-[#176B3A]">
                     Course Attendance Performance
                   </h2>
                   <p className="text-[12px] text-[#475569]">
@@ -166,7 +166,7 @@ export default function LecturerOverviewPage() {
                     <div key={course.id} className="space-y-1.5">
                       <div className="flex items-center justify-between text-[13px]">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono font-bold text-[#0F274A]">
+                          <span className="font-mono font-bold text-[#176B3A]">
                             {course.code}
                           </span>
                           <span className="text-[#475569] truncate">{course.title}</span>
@@ -195,8 +195,8 @@ export default function LecturerOverviewPage() {
           <Card className="overflow-hidden">
             <header className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#0F274A]" aria-hidden="true" />
-                <h2 className="font-headline text-[17px] font-bold text-[#0F274A]">
+                <Clock className="h-4 w-4 text-[#176B3A]" aria-hidden="true" />
+                <h2 className="font-headline text-[17px] font-bold text-[#176B3A]">
                   Recent &amp; Scheduled Lecture Sessions
                 </h2>
               </div>
@@ -226,7 +226,7 @@ export default function LecturerOverviewPage() {
                     className="px-6 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F8FAFC] transition-colors"
                   >
                     <div className="flex items-center gap-4 min-w-0">
-                      <span className="font-mono text-[12px] font-semibold px-2.5 py-1 rounded-[6px] bg-[#E0E7FF] text-[#0F274A] tabular-nums shrink-0">
+                      <span className="font-mono text-[12px] font-semibold px-2.5 py-1 rounded-[6px] bg-[#FFF2C6] text-[#176B3A] tabular-nums shrink-0">
                         {new Date(sess.scheduledStart).toLocaleTimeString('en-GH', {
                           hour: '2-digit',
                           minute: '2-digit',

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 export function LoadingState({ label = 'Loading...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-8 text-center shadow-xs">
-      <Loader2 className="h-7 w-7 animate-spin text-[#0F274A]" aria-hidden="true" />
+      <Loader2 className="h-7 w-7 animate-spin text-[#176B3A]" aria-hidden="true" />
       <p className="text-[14px] font-medium text-[#475569]">{label}</p>
     </div>
   );
@@ -55,14 +55,14 @@ export function InfoBanner({
     <div
       role="status"
       className={cn(
-        'flex items-start gap-3 rounded-[12px] border border-[#93C5FD] bg-[#EFF6FF] p-4 text-[#1E3A8A]',
+        'flex items-start gap-3 rounded-[12px] border border-[#D8C68E] bg-[#FFF8E1] p-4 text-[#664400]',
         className,
       )}
     >
-      <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+      <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#A87500]" aria-hidden="true" />
       <div className="flex-1 space-y-0.5">
         {title && <p className="text-[13px] font-semibold">{title}</p>}
-        <p className="text-[13px] leading-5 text-[#1E40AF]">{message}</p>
+        <p className="text-[13px] leading-5 text-[#886000]">{message}</p>
       </div>
     </div>
   );
@@ -108,7 +108,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-[12px] border border-dashed border-[#C4C6CF] bg-white p-10 text-center">
       {icon && (
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F3F6] text-[#0F274A]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F3F6] text-[#176B3A]">
           {icon}
         </div>
       )}

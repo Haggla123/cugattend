@@ -171,7 +171,7 @@ function InitialRegistrationInner() {
               type="checkbox"
               checked={idVerified}
               onChange={(e) => setIdVerified(e.target.checked)}
-              className="w-5 h-5 rounded text-[#0F274A]"
+              className="w-5 h-5 rounded text-[#176B3A]"
             />
             <span className="text-[14px] text-[#1B1B1E]">
               Student physical ID card verified at ICT Helpdesk
@@ -192,16 +192,16 @@ function InitialRegistrationInner() {
         <Card className="lg:col-span-5 p-6 rounded-[16px] flex flex-col items-center justify-center gap-4 text-center">
           {issued ? (
             <>
-              <div className="p-4 border-2 border-[#0F274A] rounded-[12px] bg-white">
+              <div className="p-4 border-2 border-[#176B3A] rounded-[12px] bg-white">
                 <QRCodeSVG
                   value={`${origin}${issued.registrationPath}`}
                   size={180}
                   level="M"
-                  fgColor="#0F274A"
+                  fgColor="#176B3A"
                 />
               </div>
               <div className="space-y-1">
-                <p className="font-mono text-[20px] font-bold text-[#0F274A] tracking-wider">
+                <p className="font-mono text-[20px] font-bold text-[#176B3A] tracking-wider">
                   {issued.code}
                 </p>
                 <p className="text-[13px] font-semibold text-[#1B1B1E]">
@@ -212,7 +212,7 @@ function InitialRegistrationInner() {
                 </p>
                 <Link
                   href={issued.registrationPath}
-                  className="inline-block mt-2 text-[12px] font-semibold text-[#0F274A] hover:underline"
+                  className="inline-block mt-2 text-[12px] font-semibold text-[#176B3A] hover:underline"
                 >
                   Open Student Registration Page →
                 </Link>
@@ -220,7 +220,7 @@ function InitialRegistrationInner() {
             </>
           ) : (
             <div className="space-y-2 py-8">
-              <KeyRound className="h-10 w-10 text-[#0F274A] mx-auto opacity-70" />
+              <KeyRound className="h-10 w-10 text-[#176B3A] mx-auto opacity-70" />
               <p className="text-[14px] font-semibold text-[#1B1B1E]">
                 Authorisation QR &amp; Code
               </p>

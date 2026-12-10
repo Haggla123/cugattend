@@ -165,19 +165,19 @@ export default function AdminStudentsPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Index Number
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Full Name
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Program &amp; Level
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Primary Device Label
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Status
                   </th>
                 </tr>
@@ -188,7 +188,7 @@ export default function AdminStudentsPage() {
                   const pendingRep = s.replacementRequests[0];
                   return (
                     <tr key={s.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-6 py-4 font-mono text-[12px] font-semibold text-[#0F274A]">
+                      <td className="px-6 py-4 font-mono text-[12px] font-semibold text-[#176B3A]">
                         {s.studentNumber}
                       </td>
                       <td className="px-6 py-4 text-[14px] font-medium text-[#0F172A]">

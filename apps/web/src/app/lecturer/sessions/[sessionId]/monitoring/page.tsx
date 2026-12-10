@@ -145,7 +145,7 @@ function MonitoringInner({ sessionId }: { sessionId: string }) {
                     onClick={() => setFilter(tab.key)}
                     className={`px-3.5 py-2 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                       filter === tab.key
-                        ? 'bg-[#0F274A] text-white'
+                        ? 'bg-[#176B3A] text-white'
                         : 'bg-white border border-[#C4C6CF] text-[#1B1B1E] hover:bg-[#F5F3F6]'
                     }`}
                   >
@@ -167,19 +167,19 @@ function MonitoringInner({ sessionId }: { sessionId: string }) {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                     <tr>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Student ID
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Student Name
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Check-In Time
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         GPS Distance
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Status
                       </th>
                     </tr>
@@ -187,7 +187,7 @@ function MonitoringInner({ sessionId }: { sessionId: string }) {
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {filteredRoster.map((row) => (
                       <tr key={row.studentId} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="px-6 py-4 font-mono text-[12px] text-[#0F274A] tabular-nums">
+                        <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A] tabular-nums">
                           {row.studentNumber}
                         </td>
                         <td className="px-6 py-4 text-[14px] text-[#1B1B1E]">

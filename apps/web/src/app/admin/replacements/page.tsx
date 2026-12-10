@@ -97,7 +97,7 @@ export default function AdminReplacementsPage() {
             onClick={() => setStatusFilter(st)}
             className={`px-3.5 py-2 rounded-full text-[12px] font-semibold cursor-pointer ${
               statusFilter === st
-                ? 'bg-[#0F274A] text-white'
+                ? 'bg-[#176B3A] text-white'
                 : 'bg-white border border-[#C4C6CF] text-[#1B1B1E]'
             }`}
           >
@@ -121,27 +121,27 @@ export default function AdminReplacementsPage() {
             <table className="w-full text-left border-collapse">
               <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                 <tr>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Ticket</th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Ticket</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Student
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Current Device &amp; State
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                     Reason
                   </th>
-                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">Action</th>
+                  <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {rows.map((r) => (
                   <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="px-6 py-4 font-mono text-[12px] text-[#0F274A]">
+                    <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A]">
                       {r.id.slice(0, 8).toUpperCase()}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="font-mono text-[12px] text-[#0F274A]">
+                      <span className="font-mono text-[12px] text-[#176B3A]">
                         {r.student.studentNumber}
                       </span>
                       <p className="text-[14px] text-[#1B1B1E]">

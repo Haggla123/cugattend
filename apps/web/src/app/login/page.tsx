@@ -85,8 +85,8 @@ function LoginContent() {
       <div className="h-1.5 w-full bg-[#B6191A]" />
       <div className="flex-1 flex items-center justify-center p-4 py-8 sm:p-8">
         <div className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-white/80 bg-white/50 shadow-[0_32px_90px_-42px_rgba(15,39,74,0.42)] backdrop-blur-2xl lg:min-h-[610px] lg:grid-cols-2">
-          <section className="relative isolate hidden overflow-hidden bg-[#0F274A] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-            <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_15%,rgba(125,211,252,0.24),transparent_45%),linear-gradient(145deg,#153b70,#0b1d38_78%)]" />
+          <section className="relative isolate hidden overflow-hidden bg-[#176B3A] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
+            <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_15%,rgba(125,211,252,0.24),transparent_45%),linear-gradient(145deg,#176B3A,#14532D_78%)]" />
             <div aria-hidden="true" className="absolute -right-32 top-12 -z-10 h-[34rem] w-[34rem] rounded-full border border-white/10 bg-white/[0.06] shadow-[inset_0_0_80px_rgba(255,255,255,0.06)]" />
             <div aria-hidden="true" className="absolute -bottom-44 -left-28 -z-10 h-[25rem] w-[25rem] rounded-full bg-sky-300/[0.10] blur-[1px]" />
             <div className="flex items-center gap-3">
@@ -103,12 +103,12 @@ function LoginContent() {
 
           <section className="flex flex-col justify-center px-5 py-8 sm:px-10 lg:px-12 xl:px-16">
             <div className="mb-7 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F274A] text-white shadow-lg shadow-blue-950/15"><GraduationCap className="h-6 w-6" /></div>
-              <div><p className="font-headline font-bold text-[#0F274A]">CUG Attend</p><p className="text-xs text-slate-500">Staff portal</p></div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#176B3A] text-white shadow-lg shadow-blue-950/15"><GraduationCap className="h-6 w-6" /></div>
+              <div><p className="font-headline font-bold text-[#176B3A]">CUG Attend</p><p className="text-xs text-slate-500">Staff portal</p></div>
             </div>
             <div className="mb-7 space-y-2">
               <p className="text-xs font-bold tracking-[0.16em] text-[#B6191A]">WELCOME BACK</p>
-              <h1 className="font-headline text-3xl font-bold tracking-tight text-[#0F274A]">Sign in</h1>
+              <h1 className="font-headline text-3xl font-bold tracking-tight text-[#176B3A]">Sign in</h1>
               <p className="text-sm leading-6 text-slate-600">Authorized access for Lecturers and ICT Directorate Administrators.</p>
             </div>
           <Card className="space-y-5 border-white/80 bg-white/65 p-5 shadow-[0_18px_55px_-42px_rgba(15,39,74,0.45)] sm:p-7">
@@ -127,7 +127,7 @@ function LoginContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@cug.edu.gh or staff ID"
-                    className="w-full h-11 rounded-[8px] border border-[#CBD5E1] bg-white px-3.5 text-[14px] text-[#0F172A] focus:border-[#0F274A] focus:outline-none focus:ring-2 focus:ring-[#0F274A]/15"
+                    className="w-full h-11 rounded-[8px] border border-[#CBD5E1] bg-white px-3.5 text-[14px] text-[#0F172A] focus:border-[#176B3A] focus:outline-none focus:ring-2 focus:ring-[#176B3A]/15"
                   />
                 </div>
               </label>
@@ -144,7 +144,7 @@ function LoginContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full h-11 rounded-[8px] border border-[#CBD5E1] bg-white px-3.5 pr-11 text-[14px] text-[#0F172A] focus:border-[#0F274A] focus:outline-none focus:ring-2 focus:ring-[#0F274A]/15"
+                    className="w-full h-11 rounded-[8px] border border-[#CBD5E1] bg-white px-3.5 pr-11 text-[14px] text-[#0F172A] focus:border-[#176B3A] focus:outline-none focus:ring-2 focus:ring-[#176B3A]/15"
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 text-[#64748B]">
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -153,7 +153,7 @@ function LoginContent() {
               </label>
 
               <div className="text-right text-[13px]">
-                <a href="/forgot-password" className="font-semibold text-[#0F274A] hover:underline">Forgot password?</a>
+                <a href="/forgot-password" className="font-semibold text-[#176B3A] hover:underline">Forgot password?</a>
               </div>
 
               <Button type="submit" size="lg" loading={submitting} className="w-full">
@@ -162,8 +162,8 @@ function LoginContent() {
               </Button>
             </form>
 
-            <div className="flex items-start gap-2.5 rounded-[10px] bg-[#EFF6FF] border border-[#BFDBFE] p-3 text-[12px] text-[#1E3A8A]">
-              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#1D4ED8]" aria-hidden="true" />
+            <div className="flex items-start gap-2.5 rounded-[10px] bg-[#FFF8E1] border border-[#F3E3AA] p-3 text-[12px] text-[#664400]">
+              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#A87500]" aria-hidden="true" />
               <span>
                 Students do not sign in here. Scan your lecturer&apos;s active classroom QR code
                 directly with your smartphone camera.

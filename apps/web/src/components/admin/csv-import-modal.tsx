@@ -71,7 +71,7 @@ export function CsvImportModal({
         <p className="text-[13px] text-[#44474E]">
           Upload a <code className="font-mono">.csv</code> or{' '}
           <code className="font-mono">.xlsx</code> spreadsheet. Expected columns:{' '}
-          <span className="font-mono text-[12px] text-[#0F274A]">{templateHint}</span>
+          <span className="font-mono text-[12px] text-[#176B3A]">{templateHint}</span>
         </p>
 
         {error && <ErrorBanner message={error} />}
@@ -81,14 +81,14 @@ export function CsvImportModal({
               title="Import Completed"
               message={`Processed ${result.total} rows: ${result.created} created, ${result.updated} updated, ${result.errors.length} skipped.`}
             />
-            {result.invitations?.some((inv) => inv.activationLink) && <div className="max-h-48 overflow-y-auto border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-xs space-y-2"><p className="font-semibold text-[#0F274A]">Email was not sent. Share these single-use links through an approved channel:</p>{result.invitations.filter((inv) => inv.activationLink).map((inv) => <p key={inv.email} className="break-all"><span className="font-semibold">{inv.fullName} ({inv.email}): </span><a className="text-[#1D4ED8] underline" href={inv.activationLink}>{inv.activationLink}</a></p>)}</div>}
+            {result.invitations?.some((inv) => inv.activationLink) && <div className="max-h-48 overflow-y-auto border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-xs space-y-2"><p className="font-semibold text-[#176B3A]">Email was not sent. Share these single-use links through an approved channel:</p>{result.invitations.filter((inv) => inv.activationLink).map((inv) => <p key={inv.email} className="break-all"><span className="font-semibold">{inv.fullName} ({inv.email}): </span><a className="text-[#A87500] underline" href={inv.activationLink}>{inv.activationLink}</a></p>)}</div>}
             {result.errors.length > 0 && <ul className="max-h-32 overflow-y-auto border border-[#FCD34D] bg-[#FFFBEB] p-3 text-xs text-[#78350F]">{result.errors.map((row) => <li key={row.row}>Row {row.row}: {row.message}</li>)}</ul>}
           </div>
         )}
 
         <form onSubmit={handleUpload} className="space-y-4">
-          <label className="flex flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-[#C4C6CF] bg-[#FAF9FC] p-6 cursor-pointer hover:border-[#0F274A]">
-            <UploadCloud className="h-7 w-7 text-[#0F274A]" />
+          <label className="flex flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-[#C4C6CF] bg-[#FAF9FC] p-6 cursor-pointer hover:border-[#176B3A]">
+            <UploadCloud className="h-7 w-7 text-[#176B3A]" />
             <span className="text-[13px] font-semibold text-[#1B1B1E]">
               {file ? file.name : 'Choose CSV or Excel file'}
             </span>

@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --cug-primary: #0F274A;
+  /* Catholic University of Ghana palette: Ghana red, yellow, green, black and white. */
+  --cug-primary: #176B3A;
   --cug-on-primary: #FFFFFF;
-  --cug-primary-container: #D7E3FF;
-  --cug-on-primary-container: #011B3E;
+  --cug-primary-container: #DDF1E3;
+  --cug-on-primary-container: #0C3B20;
   --cug-secondary: #B6191A;
   --cug-on-secondary: #FFFFFF;
   --cug-secondary-container: #FFDAD6;
   --cug-on-secondary-container: #410002;
-  --cug-tertiary: #4A5F85;
-  --cug-tertiary-container: #ECF0FF;
+  --cug-tertiary: #A87500;
+  --cug-tertiary-container: #FFF2C6;
   --cug-error: #BA1A1A;
   --cug-error-container: #FFDAD6;
   --cug-on-error-container: #410002;
@@ -20,9 +21,9 @@
   --cug-warning: #B45309;
   --cug-warning-container: #FEF3C7;
   --cug-on-warning-container: #78350F;
-  --cug-info: #1D4ED8;
-  --cug-info-container: #DBEAFE;
-  --cug-on-info-container: #1E3A8A;
+  --cug-info: #A87500;
+  --cug-info-container: #FFF2C6;
+  --cug-on-info-container: #664400;
   --cug-surface: #F3F5F9;
   --cug-surface-lowest: #FFFFFF;
   --cug-surface-low: #F8FAFC;
@@ -55,7 +56,7 @@ body {
 
 body {
   background-image:
-    radial-gradient(ellipse at 4% 0%, rgba(125, 211, 252, 0.18), transparent 38rem),
+    radial-gradient(ellipse at 4% 0%, rgba(225, 177, 44, 0.16), transparent 38rem),
     radial-gradient(ellipse at 96% 12%, rgba(182, 25, 26, 0.055), transparent 32rem),
     linear-gradient(145deg, #f7f9fc 0%, #edf2f8 55%, #f6f7fa 100%);
   background-attachment: fixed;
@@ -71,8 +72,8 @@ textarea {
 input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus {
-  border-color: #5b8fc7 !important;
-  box-shadow: 0 0 0 3px rgba(91, 143, 199, 0.16);
+  border-color: #218C4C !important;
+  box-shadow: 0 0 0 3px rgba(33, 140, 76, 0.16);
 }
 
 button, a {
@@ -80,8 +81,8 @@ button, a {
 }
 
 ::selection {
-  color: #0f274a;
-  background: rgba(125, 211, 252, 0.36);
+  color: #176B3A;
+  background: rgba(225, 177, 44, 0.32);
 }
 
 h1, h2, h3, .font-headline {
@@ -94,7 +95,7 @@ code, pre, .font-mono {
 }
 
 :focus-visible {
-  outline: 2px solid #0F274A;
+  outline: 2px solid #176B3A;
   outline-offset: 2px;
 }
 

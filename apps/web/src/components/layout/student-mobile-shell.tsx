@@ -30,7 +30,7 @@ export function StudentMobileShell({
         <header className="sticky top-0 z-20 px-4 pt-5 pb-3 flex items-center justify-between gap-3 border-b border-white/70 bg-white/75 backdrop-blur-xl">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#0F274A] text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#176B3A] text-white"
               title="CUG Attend"
             >
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function StudentMobileShell({
               className={cn(
                 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-[8px] transition-colors',
                 isHistory
-                  ? 'bg-[#D7E3FF]/60 text-[#0F274A]'
+                  ? 'bg-[#DDF1E3]/60 text-[#176B3A]'
                   : 'text-[#44474E] hover:bg-[#F5F3F6]',
               )}
             >
@@ -77,7 +77,7 @@ export function StudentMobileShell({
               className={cn(
                 'flex flex-col items-center justify-center gap-1 py-1.5 rounded-[8px] transition-colors',
                 isDevice
-                  ? 'bg-[#D7E3FF]/60 text-[#0F274A]'
+                  ? 'bg-[#DDF1E3]/60 text-[#176B3A]'
                   : 'text-[#44474E] hover:bg-[#F5F3F6]',
               )}
             >

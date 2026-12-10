@@ -16,11 +16,11 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#0F274A] text-white border border-[#0F274A] hover:bg-[#1B3A6B] hover:border-[#1B3A6B] shadow-xs',
+    'bg-[#176B3A] text-white border border-[#176B3A] hover:bg-[#14532D] hover:border-[#14532D] shadow-xs',
   accent:
     'bg-[#B6191A] text-white border border-[#B6191A] hover:bg-[#991516] hover:border-[#991516] shadow-xs',
   secondary:
-    'bg-white text-[#0F274A] border border-[#CBD5E1] hover:bg-[#EEF2FF] hover:border-[#0F274A]/40 shadow-2xs',
+    'bg-white text-[#176B3A] border border-[#CBD5E1] hover:bg-[#FFF8E1] hover:border-[#176B3A]/40 shadow-2xs',
   success:
     'bg-[#15803D] text-white border border-[#15803D] hover:bg-[#166534] hover:border-[#166534] shadow-xs',
   danger:
@@ -28,7 +28,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   outline:
     'bg-white text-[#B6191A] border border-[#FCA5A5] hover:bg-[#FEF2F2] hover:border-[#B6191A]',
   ghost:
-    'bg-transparent text-[#0F274A] border border-transparent hover:bg-[#E2E8F0]/60',
+    'bg-transparent text-[#176B3A] border border-transparent hover:bg-[#E2E8F0]/60',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -57,7 +57,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F274A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none active:scale-[0.99] cursor-pointer',
+        'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176B3A] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none active:scale-[0.99] cursor-pointer',
         VARIANTS[variant],
         SIZES[size],
         className,

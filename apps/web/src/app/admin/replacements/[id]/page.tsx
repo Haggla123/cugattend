@@ -140,7 +140,7 @@ function ReplacementReviewInner({ id }: { id: string }) {
                   />
                   <Link
                     href={issuedAuth.registrationPath}
-                    className="inline-block text-[13px] font-semibold text-[#0F274A] hover:underline"
+                    className="inline-block text-[13px] font-semibold text-[#176B3A] hover:underline"
                   >
                     Open Student Registration URL: {issuedAuth.registrationPath} →
                   </Link>
@@ -149,7 +149,7 @@ function ReplacementReviewInner({ id }: { id: string }) {
                   <QRCodeSVG
                     value={`${origin}${issuedAuth.registrationPath}`}
                     size={128}
-                    fgColor="#0F274A"
+                    fgColor="#176B3A"
                   />
                 </div>
               </Card>
@@ -176,14 +176,14 @@ function ReplacementReviewInner({ id }: { id: string }) {
                 <p className="text-[13px] text-[#44474E]">Reason: {req.reason}</p>
               </Card>
 
-              <Card className="p-6 border-2 border-[#0F274A] space-y-3">
-                <span className="text-[11px] font-semibold uppercase text-[#0F274A]">
+              <Card className="p-6 border-2 border-[#176B3A] space-y-3">
+                <span className="text-[11px] font-semibold uppercase text-[#176B3A]">
                   Temporary Registration Authorisation
                 </span>
                 <h2 className="text-[18px] font-semibold text-[#1B1B1E]">
                   Single-Use Passkey Registration
                 </h2>
-                <p className="font-mono text-[12px] text-[#0F274A]">
+                <p className="font-mono text-[12px] text-[#176B3A]">
                   Student creates new WebAuthn credential on smartphone
                 </p>
                 <p className="text-[13px] text-[#15803D]">

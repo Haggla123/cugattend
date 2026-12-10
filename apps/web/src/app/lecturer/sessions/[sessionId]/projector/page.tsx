@@ -113,7 +113,7 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
 
   if (query.isLoading || !query.data) {
     return (
-      <div className="min-h-screen bg-[#0F274A] text-white flex items-center justify-center p-8">
+      <div className="min-h-screen bg-[#176B3A] text-white flex items-center justify-center p-8">
         <LoadingState label="Opening Projector View..." />
       </div>
     );
@@ -126,26 +126,26 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
     : 'Course Lecturer';
 
   return (
-    <div className="min-h-screen bg-[#0F274A] text-white flex flex-col justify-between p-6 sm:p-10">
+    <div className="min-h-screen bg-[#176B3A] text-white flex flex-col justify-between p-6 sm:p-10">
       <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col justify-between gap-8">
         {/* Projector Top Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[10px] bg-white text-[#0F274A] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-[10px] bg-white text-[#176B3A] flex items-center justify-center">
               <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
               <p className="font-headline text-[18px] font-semibold">
                 CUG Attend · Catholic University of Ghana
               </p>
-              <p className="text-[14px] text-[#D7E3FF]">
+              <p className="text-[14px] text-[#DDF1E3]">
                 Point your smartphone camera at the QR code to check in
               </p>
             </div>
           </div>
           <Link
             href={`/lecturer/sessions/${sessionId}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-white text-[#0F274A] text-[14px] font-semibold hover:bg-[#D7E3FF] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-white text-[#176B3A] text-[14px] font-semibold hover:bg-[#DDF1E3] transition-colors"
           >
             <Minimize2 className="h-4 w-4" aria-hidden="true" />
             Exit Projector View
@@ -161,7 +161,7 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
                   value={`${origin}/check-in/${qrToken}`}
                   size={300}
                   level="M"
-                  fgColor="#0F274A"
+                  fgColor="#176B3A"
                 />
               ) : (
                 <div className="w-[300px] h-[300px] flex items-center justify-center">
@@ -171,7 +171,7 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
               <div className="w-full flex flex-col gap-1.5">
                 <div className="w-full h-2.5 rounded-full bg-[#E3E2E5] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#0F274A] transition-all duration-1000"
+                    className="h-full rounded-full bg-[#176B3A] transition-all duration-1000"
                     style={{
                       width: `${Math.round((secondsToRefresh / (session.qrRefreshSeconds || 30)) * 100)}%`,
                     }}
@@ -186,26 +186,26 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
 
           <div className="lg:col-span-6 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <span className="font-mono text-[14px] text-[#D7E3FF]">
+              <span className="font-mono text-[14px] text-[#DDF1E3]">
                 {session.course.code} · {session.course.section ?? 'SECTION A'}
               </span>
               <h1 className="font-headline text-[36px] sm:text-[40px] font-bold leading-tight">
                 {session.course.title}
               </h1>
-              <p className="text-[16px] text-[#D7E3FF]">
+              <p className="text-[16px] text-[#DDF1E3]">
                 {lecName} · {session.venue?.name ?? 'Main Venue'}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-[#4A5F85]/40 border border-[#D7E3FF]/30 rounded-[12px] p-5">
-                <p className="text-[12px] font-semibold text-[#D7E3FF]">Students Present</p>
+              <div className="bg-[#3F6D4C]/40 border border-[#DDF1E3]/30 rounded-[12px] p-5">
+                <p className="text-[12px] font-semibold text-[#DDF1E3]">Students Present</p>
                 <p className="font-headline text-[36px] font-bold tabular-nums mt-1">
                   {counts.present + counts.late} / {counts.totalEnrolled}
                 </p>
               </div>
-              <div className="bg-[#4A5F85]/40 border border-[#D7E3FF]/30 rounded-[12px] p-5">
-                <p className="text-[12px] font-semibold text-[#D7E3FF]">Time Remaining</p>
+              <div className="bg-[#3F6D4C]/40 border border-[#DDF1E3]/30 rounded-[12px] p-5">
+                <p className="text-[12px] font-semibold text-[#DDF1E3]">Time Remaining</p>
                 <p className="font-headline text-[36px] font-bold tabular-nums mt-1">
                   {timeLeft}
                 </p>
@@ -214,7 +214,7 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
           </div>
         </main>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#D7E3FF]/20 text-[13px] text-[#D7E3FF]">
+        <footer className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#DDF1E3]/20 text-[13px] text-[#DDF1E3]">
           <span className="font-mono">Session ID: {session.id.slice(0, 8).toUpperCase()}</span>
           <span>Passkey + Geofence + Live Selfie Enabled</span>
         </footer>

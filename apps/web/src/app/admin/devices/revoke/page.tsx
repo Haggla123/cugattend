@@ -119,7 +119,7 @@ function EmergencyRevokeInner() {
             {selected && (
               <div className="flex items-center justify-between pb-4 border-b border-[#C4C6CF]">
                 <div>
-                  <p className="font-mono text-[12px] text-[#0F274A]">
+                  <p className="font-mono text-[12px] text-[#176B3A]">
                     {selected.student.studentNumber} · {selected.student.firstName}{' '}
                     {selected.student.lastName}
                   </p>

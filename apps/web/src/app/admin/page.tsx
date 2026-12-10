@@ -121,7 +121,7 @@ export default function AdminOverviewPage() {
               subtext={
                 <Link
                   href="/admin/replacements"
-                  className="font-semibold text-[#0F274A] hover:text-[#B6191A] hover:underline"
+                  className="font-semibold text-[#176B3A] hover:text-[#B6191A] hover:underline"
                 >
                   Review replacement queue →
                 </Link>
@@ -151,8 +151,8 @@ export default function AdminOverviewPage() {
           </section>
 
           {/* Quick Student & Device Lookup */}
-          <Card className="p-6 space-y-3 border-t-[3px] border-t-[#0F274A]">
-            <h2 className="font-headline text-[17px] font-bold text-[#0F274A]">
+          <Card className="p-6 space-y-3 border-t-[3px] border-t-[#176B3A]">
+            <h2 className="font-headline text-[17px] font-bold text-[#176B3A]">
               Quick Student &amp; Device Lookup
             </h2>
             <form onSubmit={handleLookup} className="flex flex-col sm:flex-row gap-3">
@@ -163,7 +163,7 @@ export default function AdminOverviewPage() {
                   value={lookupInput}
                   onChange={(e) => setLookupInput(e.target.value)}
                   placeholder="Enter Student Index Number (e.g. CUG/23/0418)..."
-                  className="w-full h-11 pl-10 pr-4 rounded-[8px] border border-[#CBD5E1] bg-white text-[14px] focus:border-[#0F274A] focus:outline-none focus:ring-2 focus:ring-[#0F274A]/15"
+                  className="w-full h-11 pl-10 pr-4 rounded-[8px] border border-[#CBD5E1] bg-white text-[14px] focus:border-[#176B3A] focus:outline-none focus:ring-2 focus:ring-[#176B3A]/15"
                 />
               </div>
               <Button type="submit" loading={lookingUp}>
@@ -172,9 +172,9 @@ export default function AdminOverviewPage() {
             </form>
             {lookupError && <ErrorBanner message={lookupError} />}
             {lookupResult && (
-              <div className="p-4 rounded-[12px] bg-[#EFF6FF] border border-[#93C5FD] flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 rounded-[12px] bg-[#FFF8E1] border border-[#D8C68E] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[12px] font-bold text-[#0F274A]">
+                  <p className="font-mono text-[12px] font-bold text-[#176B3A]">
                     {lookupResult.studentNumber}
                   </p>
                   <p className="text-[15px] font-bold text-[#0F172A]">
@@ -218,7 +218,7 @@ export default function AdminOverviewPage() {
             <Card className="p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-headline text-[17px] font-bold text-[#0F274A]">
+                  <h2 className="font-headline text-[17px] font-bold text-[#176B3A]">
                     Department Attendance Overview
                   </h2>
                   <p className="text-[12px] text-[#475569]">
@@ -246,7 +246,7 @@ export default function AdminOverviewPage() {
                       className="rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[12px] font-bold text-[#0F274A]">
+                        <span className="font-mono text-[12px] font-bold text-[#176B3A]">
                           {dept.code}
                         </span>
                         <Badge variant={rate >= 75 ? 'success' : 'warning'}>{rate}%</Badge>
@@ -270,7 +270,7 @@ export default function AdminOverviewPage() {
           {/* Priority Replacement Queue */}
           <Card className="overflow-hidden">
             <header className="px-6 py-4 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
-              <h2 className="font-headline text-[17px] font-bold text-[#0F274A]">
+              <h2 className="font-headline text-[17px] font-bold text-[#176B3A]">
                 Pending Device Replacement Requests
               </h2>
               <Link href="/admin/replacements">
@@ -291,19 +291,19 @@ export default function AdminOverviewPage() {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-[#EEF2F7] border-b border-[#CBD5E1]">
                     <tr>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Student
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Current Device Label
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Authorisation State
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Reason
                       </th>
-                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#0F274A]">
+                      <th className="px-6 py-3 text-[12px] font-bold uppercase tracking-wide text-[#176B3A]">
                         Action
                       </th>
                     </tr>
@@ -312,7 +312,7 @@ export default function AdminOverviewPage() {
                     {pendingList.map((row) => (
                       <tr key={row.id} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="px-6 py-4">
-                          <span className="font-mono text-[12px] font-semibold text-[#0F274A]">
+                          <span className="font-mono text-[12px] font-semibold text-[#176B3A]">
                             {row.student.studentNumber}
                           </span>
                           <span className="text-[14px] font-medium text-[#0F172A] ml-2">
