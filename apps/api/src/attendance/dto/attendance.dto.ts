@@ -89,6 +89,14 @@ export class StudentEligibilityDto {
   studentNumber: string;
 }
 
+export class StudentHistoryAccessDto extends StudentEligibilityDto {}
+
+export class VerifyStudentHistoryAccessDto extends StudentHistoryAccessDto {
+  @ApiProperty({ type: Object, description: 'AuthenticationResponseJSON from the student’s registered WebAuthn credential' })
+  @IsObject()
+  response: Record<string, unknown>;
+}
+
 export class QrFirstTimeRegisterVerifyDto {
   @ApiProperty({ description: 'University student ID / index number' })
   @IsString()
@@ -156,6 +164,11 @@ export class QrSubmitCheckInDto {
   @IsOptional()
   @IsString()
   manualVerificationNote?: string;
+
+  @ApiPropertyOptional({ description: 'Development/test only simulated venue-center location' })
+  @IsOptional()
+  @IsBoolean()
+  useTestLocation?: boolean;
 }
 
 export class AttemptReviewDto {

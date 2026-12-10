@@ -10,6 +10,7 @@ import {
 } from './dto/login.dto';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
+import { AllowStudentHistoryToken } from '../common/decorators/student-history-token.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -31,6 +32,7 @@ export class AuthController {
 
   @ApiBearerAuth()
   @Get('me')
+  @AllowStudentHistoryToken()
   me(@CurrentUser() user: AuthUser) {
     return {
       id: user.id,

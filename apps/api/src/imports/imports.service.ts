@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcryptjs';
 import * as XLSX from 'xlsx';
 import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../common/decorators/current-user.decorator';
@@ -95,12 +94,11 @@ export class ImportsService {
         });
         updated += 1;
       } else {
-        const passwordHash = await bcrypt.hash('Student@2026', 10);
         await this.prisma.$transaction(async (tx) => {
           const user = await tx.user.upsert({
             where: { email: email.toLowerCase() },
-            update: {},
-            create: { email: email.toLowerCase(), passwordHash, roleId: role.id },
+            update: { passwordHash: null },
+            create: { email: email.toLowerCase(), passwordHash: null, roleId: role.id },
           });
           await tx.student.create({
             data: {

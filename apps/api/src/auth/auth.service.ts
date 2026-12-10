@@ -91,7 +91,9 @@ export class AuthService {
     }
 
     const valid =
-      Boolean(user?.passwordHash) && (await bcrypt.compare(dto.password, user!.passwordHash!));
+      user?.role.name !== 'STUDENT' &&
+      Boolean(user?.passwordHash) &&
+      (await bcrypt.compare(dto.password, user!.passwordHash!));
     if (!user || !valid) {
       await this.audit.record({
         actorId: user?.id ?? null,

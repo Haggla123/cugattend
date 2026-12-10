@@ -12,12 +12,14 @@ export interface VenueAnchor {
   longitude?: number | null;
   geoRadiusMeters?: number | null;
   maxAccuracyMeters?: number | null;
+  calibrationStatus?: string | null;
 }
 
 export interface LocationResult {
   verified: boolean;
   distanceMeters: number | null;
   effectiveRadiusMeters: number;
+  accuracyMeters: number | null;
   reason?: string;
   summary: string;
 }
@@ -45,11 +47,19 @@ export class LocationService {
       venueLon: anchor?.longitude,
       geoRadiusMeters: anchor?.geoRadiusMeters ?? 45,
       maxAccuracyMeters: anchor?.maxAccuracyMeters ?? 80,
+      venueCalibrated: Boolean(
+        anchor &&
+          anchor.calibrationStatus === 'CALIBRATED' &&
+          anchor.latitude != null &&
+          anchor.longitude != null &&
+          anchor.geoRadiusMeters != null,
+      ),
     });
     return {
       verified: evalResult.verified,
       distanceMeters: evalResult.distanceMeters,
       effectiveRadiusMeters: evalResult.effectiveRadiusMeters,
+      accuracyMeters: evalResult.accuracyMeters,
       reason: evalResult.reason,
       summary: evalResult.summary,
     };

@@ -1,6 +1,6 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
+import { IsIn, IsInt, IsLatitude, IsLongitude, IsOptional, IsString, IsUUID, Max, Min } from 'class-validator';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -9,22 +9,22 @@ export class CreateVenueDto {
   @IsString() name: string;
   @IsOptional() @IsString() roomNumber?: string;
   @IsOptional() @IsInt() @Min(1) capacity?: number;
-  @IsOptional() @IsNumber() latitude?: number;
-  @IsOptional() @IsNumber() longitude?: number;
+  @IsOptional() @IsLatitude() latitude?: number;
+  @IsOptional() @IsLongitude() longitude?: number;
   @IsOptional() @IsInt() @Min(10) @Max(500) geoRadiusMeters?: number;
   @IsOptional() @IsInt() @Min(10) @Max(200) maxAccuracyMeters?: number;
-  @IsOptional() @IsString() calibrationStatus?: string;
+  @IsOptional() @IsIn(['CALIBRATED', 'DEMO_PLACEHOLDER']) calibrationStatus?: string;
 }
 
 export class UpdateVenueDto {
   @IsOptional() @IsString() name?: string;
   @IsOptional() @IsString() roomNumber?: string;
   @IsOptional() @IsInt() @Min(1) capacity?: number;
-  @IsOptional() @IsNumber() latitude?: number;
-  @IsOptional() @IsNumber() longitude?: number;
+  @IsOptional() @IsLatitude() latitude?: number;
+  @IsOptional() @IsLongitude() longitude?: number;
   @IsOptional() @IsInt() @Min(10) @Max(500) geoRadiusMeters?: number;
   @IsOptional() @IsInt() @Min(10) @Max(200) maxAccuracyMeters?: number;
-  @IsOptional() @IsString() calibrationStatus?: string;
+  @IsOptional() @IsIn(['CALIBRATED', 'DEMO_PLACEHOLDER']) calibrationStatus?: string;
 }
 
 @ApiTags('venues')
@@ -54,11 +54,12 @@ export class VenuesController {
   @Post()
   @RequirePermissions('venues.write')
   create(@Body() dto: CreateVenueDto) {
+    this.assertCoordinates(dto.latitude, dto.longitude, dto.geoRadiusMeters, dto.calibrationStatus);
     return this.prisma.venue.create({
       data: {
         ...dto,
-        calibrationStatus:
-          dto.calibrationStatus ?? (dto.latitude != null && dto.longitude != null ? 'CALIBRATED' : 'DEMO_PLACEHOLDER'),
+        calibrationStatus: dto.calibrationStatus ?? 'DEMO_PLACEHOLDER',
+        maxAccuracyMeters: dto.maxAccuracyMeters ?? 80,
       },
       include: { campus: { select: { id: true, name: true, code: true } } },
     });
@@ -67,11 +68,36 @@ export class VenuesController {
   @Patch(':id')
   @RequirePermissions('venues.write')
   async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateVenueDto) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    this.assertCoordinates(
+      dto.latitude ?? existing.latitude,
+      dto.longitude ?? existing.longitude,
+      dto.geoRadiusMeters ?? existing.geoRadiusMeters ?? undefined,
+      dto.calibrationStatus ?? existing.calibrationStatus,
+    );
     return this.prisma.venue.update({
       where: { id },
       data: dto,
       include: { campus: { select: { id: true, name: true, code: true } } },
     });
+  }
+
+  private assertCoordinates(
+    latitude?: number | null,
+    longitude?: number | null,
+    radius?: number,
+    calibrationStatus?: string,
+  ) {
+    if ((latitude == null) !== (longitude == null)) {
+      throw new BadRequestException('Enter both latitude and longitude, or leave both blank.');
+    }
+    if (
+      calibrationStatus === 'CALIBRATED' &&
+      (latitude == null || longitude == null || radius == null)
+    ) {
+      throw new BadRequestException(
+        'A calibrated venue needs verified latitude, longitude, and geofence radius values.',
+      );
+    }
   }
 }

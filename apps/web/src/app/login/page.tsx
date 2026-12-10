@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { CugLogo } from '@/components/brand/cug-logo';
@@ -9,22 +10,19 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ErrorBanner, LoadingState } from '@/components/ui/states';
 
-function resolveDestination(role: string, nextUrl: string | null): string {
+function resolveStaffDestination(role: string, nextUrl: string | null): string {
   const defaultDest =
     role === 'LECTURER'
       ? '/lecturer'
       : role === 'ICT_ADMIN' || role === 'ADMIN'
         ? '/admin'
-        : role === 'STUDENT'
-          ? '/student/history'
-          : '/login';
+        : '/login';
 
   if (!nextUrl || !nextUrl.startsWith('/')) return defaultDest;
   if (role === 'LECTURER' && nextUrl.startsWith('/lecturer')) return nextUrl;
   if ((role === 'ICT_ADMIN' || role === 'ADMIN') && nextUrl.startsWith('/admin')) {
     return nextUrl;
   }
-  if (role === 'STUDENT' && nextUrl.startsWith('/student/')) return nextUrl;
   return defaultDest;
 }
 
@@ -42,8 +40,8 @@ function LoginContent() {
 
   useEffect(() => {
     if (loading || !user) return;
-    if (['LECTURER', 'ICT_ADMIN', 'ADMIN', 'STUDENT'].includes(user.role)) {
-      router.replace(resolveDestination(user.role, nextUrl));
+    if (['LECTURER', 'ICT_ADMIN', 'ADMIN'].includes(user.role)) {
+      router.replace(resolveStaffDestination(user.role, nextUrl));
     }
   }, [loading, user, nextUrl, router]);
 
@@ -53,13 +51,11 @@ function LoginContent() {
     setSubmitting(true);
     try {
       const signedIn = await login(email.trim(), password);
-      if (
-        !['LECTURER', 'ICT_ADMIN', 'ADMIN', 'STUDENT'].includes(signedIn.role)
-      ) {
-        setError('This account does not have access to a CUG Attend dashboard.');
+      if (!['LECTURER', 'ICT_ADMIN', 'ADMIN'].includes(signedIn.role)) {
+        setError('This is the staff portal. Students use QR check-in or their registered phone.');
         return;
       }
-      router.replace(resolveDestination(signedIn.role, nextUrl));
+      router.replace(resolveStaffDestination(signedIn.role, nextUrl));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -69,7 +65,7 @@ function LoginContent() {
 
   if (
     loading ||
-    (user && ['LECTURER', 'ICT_ADMIN', 'ADMIN', 'STUDENT'].includes(user.role))
+    (user && ['LECTURER', 'ICT_ADMIN', 'ADMIN'].includes(user.role))
   ) {
     return (
       <div className="min-h-screen bg-[#F3F5F9] flex items-center justify-center p-6">
@@ -91,9 +87,9 @@ function LoginContent() {
             <div aria-hidden="true" className="absolute -bottom-44 -left-28 -z-10 h-[25rem] w-[25rem] rounded-full bg-[#E1B12C]/[0.12] blur-[1px]" />
             <CugLogo inverted subtitle="Catholic University of Ghana" />
             <div className="max-w-md py-10">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#F3D66D]">CAMPUS ATTENDANCE</p>
-              <h2 className="mt-5 font-headline text-4xl font-bold leading-tight xl:text-[2.8rem]">Your CUG Attend workspace.</h2>
-              <p className="mt-5 max-w-sm text-sm leading-7 text-[#E1F0E5]">Sign in to open the dashboard for your role. Lecturers manage class sessions, ICT administrators manage campus records, and students can view their attendance.</p>
+              <p className="text-xs font-bold tracking-[0.2em] text-[#F3D66D]">STAFF PORTAL</p>
+              <h2 className="mt-5 font-headline text-4xl font-bold leading-tight xl:text-[2.8rem]">Attendance management for CUG staff.</h2>
+              <p className="mt-5 max-w-sm text-sm leading-7 text-[#E1F0E5]">A secure workspace for lecturers, ICT administrators, and other authorised university staff.</p>
             </div>
             <div className="flex items-center gap-2 border-t border-white/15 pt-5 text-xs text-[#E1F0E5]"><ShieldCheck className="h-4 w-4 text-[#F3D66D]"/>Institutional access protected by role-based permissions</div>
           </section>
@@ -102,8 +98,8 @@ function LoginContent() {
             <div className="mb-7 lg:hidden"><CugLogo subtitle="Catholic University of Ghana" /></div>
             <div className="mb-7 space-y-2">
               <p className="text-xs font-bold tracking-[0.16em] text-[#B6191A]">WELCOME BACK</p>
-              <h1 className="font-headline text-3xl font-bold tracking-tight text-[#176B3A]">Sign in</h1>
-                <p className="text-sm leading-6 text-slate-600">Use your university account to continue to the right dashboard.</p>
+              <h1 className="font-headline text-3xl font-bold tracking-tight text-[#176B3A]">Staff sign in</h1>
+              <p className="text-sm leading-6 text-slate-600">For lecturers and authorised university administrators.</p>
             </div>
           <Card className="space-y-5 border-white/80 bg-white/65 p-5 shadow-[0_18px_55px_-42px_rgba(15,39,74,0.45)] sm:p-7">
             {error && <ErrorBanner title="Authentication Failed" message={error} />}
@@ -164,6 +160,13 @@ function LoginContent() {
               </span>
             </div>
           </Card>
+          <p className="mt-5 text-center text-sm text-slate-600">
+            Student?{' '}
+            <Link href="/student/access" className="font-semibold text-[#176B3A] hover:underline">
+              Open attendance with your registered phone
+            </Link>
+            , or scan your lecturer’s QR code.
+          </p>
           </section>
         </div>
       </div>

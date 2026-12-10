@@ -13,7 +13,12 @@ export interface GeofenceEvaluation {
   distanceMeters: number | null;
   effectiveRadiusMeters: number;
   accuracyMeters: number | null;
-  reason?: 'MISSING_COORDINATES' | 'POOR_GPS_ACCURACY' | 'OUTSIDE_RADIUS';
+  reason?:
+    | 'VENUE_NOT_CALIBRATED'
+    | 'MISSING_COORDINATES'
+    | 'MISSING_GPS_ACCURACY'
+    | 'POOR_GPS_ACCURACY'
+    | 'OUTSIDE_RADIUS';
   summary: string;
 }
 
@@ -41,15 +46,35 @@ export function evaluateGeofence(params: {
   venueLon?: number | null;
   geoRadiusMeters?: number | null;
   maxAccuracyMeters?: number;
+  venueCalibrated?: boolean;
 }): GeofenceEvaluation {
   const radius = params.geoRadiusMeters ?? 45;
   const maxAccuracy = params.maxAccuracyMeters ?? 80;
+
+  if (params.venueCalibrated === false) {
+    return {
+      verified: false,
+      distanceMeters: null,
+      effectiveRadiusMeters: radius,
+      accuracyMeters: params.accuracyMeters ?? null,
+      reason: 'VENUE_NOT_CALIBRATED',
+      summary: 'This venue needs its real location calibrated by ICT before attendance can be verified.',
+    };
+  }
 
   if (
     params.studentLat == null ||
     params.studentLon == null ||
     params.venueLat == null ||
-    params.venueLon == null
+    params.venueLon == null ||
+    !Number.isFinite(params.studentLat) ||
+    !Number.isFinite(params.studentLon) ||
+    !Number.isFinite(params.venueLat) ||
+    !Number.isFinite(params.venueLon) ||
+    Math.abs(params.studentLat) > 90 ||
+    Math.abs(params.venueLat) > 90 ||
+    Math.abs(params.studentLon) > 180 ||
+    Math.abs(params.venueLon) > 180
   ) {
     return {
       verified: false,
@@ -57,7 +82,22 @@ export function evaluateGeofence(params: {
       effectiveRadiusMeters: radius,
       accuracyMeters: params.accuracyMeters ?? null,
       reason: 'MISSING_COORDINATES',
-      summary: 'GPS coordinates or venue anchor coordinates are missing.',
+      summary: 'A valid GPS reading or calibrated venue location is unavailable.',
+    };
+  }
+
+  if (
+    params.accuracyMeters == null ||
+    !Number.isFinite(params.accuracyMeters) ||
+    params.accuracyMeters < 0
+  ) {
+    return {
+      verified: false,
+      distanceMeters: null,
+      effectiveRadiusMeters: radius,
+      accuracyMeters: null,
+      reason: 'MISSING_GPS_ACCURACY',
+      summary: 'The phone did not report GPS accuracy. Please request a fresh location reading.',
     };
   }
 

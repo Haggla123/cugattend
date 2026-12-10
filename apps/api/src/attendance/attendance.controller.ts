@@ -17,6 +17,7 @@ import type { Response } from 'express';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
+import { RequireStudentHistoryToken } from '../common/decorators/student-history-token.decorator';
 import { SessionsService } from './sessions.service';
 import { CheckinService } from './checkin.service';
 import { RecordsService } from './records.service';
@@ -30,6 +31,8 @@ import {
   QrFirstTimeRegisterVerifyDto,
   QrSubmitCheckInDto,
   StudentEligibilityDto,
+  StudentHistoryAccessDto,
+  VerifyStudentHistoryAccessDto,
   UpdateSessionDto,
 } from './dto/attendance.dto';
 
@@ -210,6 +213,20 @@ export class AttendanceController {
     return this.checkin.submitQrCheckIn(token, dto, { ip, userAgent });
   }
 
+  @Public()
+  @Post('student-access/webauthn/options')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  studentHistoryAccessOptions(@Body() dto: StudentHistoryAccessDto) {
+    return this.checkin.studentHistoryAccessOptions(dto.studentNumber);
+  }
+
+  @Public()
+  @Post('student-access/webauthn/verify')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  verifyStudentHistoryAccess(@Body() dto: VerifyStudentHistoryAccessDto, @Ip() ip: string) {
+    return this.checkin.verifyStudentHistoryAccess(dto.studentNumber, dto.response, ip);
+  }
+
   /** Authenticated check-in endpoint (kept for existing API consumers & integration tests). */
   @Post('check-in/:token')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
@@ -248,6 +265,7 @@ export class AttendanceController {
   }
 
   @Get('attendance/mine')
+  @RequireStudentHistoryToken()
   myRecords(@CurrentUser() user: AuthUser) {
     return this.records.mine(user);
   }

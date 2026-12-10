@@ -1,8 +1,11 @@
 import {
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import { AttemptFailureReason, CheckInResult, Prisma } from '@prisma/client';
@@ -32,17 +35,28 @@ export interface CheckInOutcome {
   checkedInAt?: string;
   distanceMeters?: number | null;
   requiredRadiusMeters?: number;
+  locationDetails?: {
+    status: 'VERIFIED' | 'REJECTED';
+    reason?: string;
+    message: string;
+    distanceMeters: number | null;
+    accuracyMeters: number | null;
+    radiusMeters: number;
+    simulated: boolean;
+  };
   studentAccessToken?: string;
   checks?: {
     passkeyVerified: boolean;
     locationVerified: boolean;
     selfieCaptured: boolean;
+    locationSimulated?: boolean;
   };
 }
 
 @Injectable()
 export class CheckinService {
   constructor(
+    private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly sessions: SessionsService,
     private readonly webauthn: WebauthnService,
@@ -53,6 +67,66 @@ export class CheckinService {
     private readonly audit: AuditService,
     private readonly jwt: JwtService,
   ) {}
+
+  async studentHistoryAccessOptions(studentNumber: string) {
+    const student = await this.findActiveStudentForHistory(studentNumber);
+    try {
+      return await this.webauthn.authenticationOptionsForUserId(student.userId);
+    } catch {
+      throw new UnauthorizedException(
+        'No active registered phone was found for this student ID. Complete a QR check-in or contact ICT.',
+      );
+    }
+  }
+
+  async verifyStudentHistoryAccess(
+    studentNumber: string,
+    response: Record<string, unknown>,
+    ipAddress?: string,
+  ) {
+    const student = await this.findActiveStudentForHistory(studentNumber);
+    try {
+      await this.webauthn.verifyAuthenticationForUserId(
+        student.userId,
+        response as unknown as AuthenticationResponseJSON,
+      );
+    } catch {
+      throw new UnauthorizedException(
+        'This phone could not authenticate. Use the student’s registered device or contact ICT for recovery.',
+      );
+    }
+
+    const accessToken = await this.jwt.signAsync({
+      sub: student.user.id,
+      tv: student.user.tokenVersion,
+      scope: 'student-history',
+    });
+    await this.audit.record({
+      actorId: student.user.id,
+      action: 'student.history_access',
+      entityType: 'Student',
+      entityId: student.id,
+      ipAddress,
+      metadata: { method: 'WEBAUTHN' },
+    });
+    return { accessToken };
+  }
+
+  private async findActiveStudentForHistory(studentNumber: string) {
+    const student = await this.prisma.student.findFirst({
+      where: { studentNumber: { equals: studentNumber.trim(), mode: 'insensitive' } },
+      include: { user: { select: { id: true, status: true, tokenVersion: true, role: { select: { name: true } } } } },
+    });
+    if (
+      !student ||
+      student.status !== 'ACTIVE' ||
+      student.user.status !== 'ACTIVE' ||
+      student.user.role.name !== 'STUDENT'
+    ) {
+      throw new UnauthorizedException('Student record or registered phone could not be verified.');
+    }
+    return student;
+  }
 
   /**
    * Public QR token validation (no personal data returned).
@@ -428,11 +502,14 @@ export class CheckinService {
       studentId: student.id,
     };
     const outcome = await this.executeCheckInPipeline(authUser, rawToken, dto, meta);
-    if (outcome.result === 'PRESENT' || outcome.result === 'LATE' || outcome.result === 'PENDING_REVIEW') {
+    if (
+      outcome.checks?.passkeyVerified &&
+      (outcome.result === 'PRESENT' || outcome.result === 'LATE' || outcome.result === 'PENDING_REVIEW')
+    ) {
       outcome.studentAccessToken = await this.jwt.signAsync({
         sub: student.userId,
-        email: student.user.email,
-        role: student.user.role.name,
+        tv: student.user.tokenVersion,
+        scope: 'student-history',
       });
     }
     return outcome;
@@ -487,7 +564,7 @@ export class CheckinService {
       return this.fail(session.id, qrToken.id, 'SESSION_CLOSED', 'Session window has ended', student.id, user.id, meta);
     }
 
-    if (student.status !== 'ACTIVE') {
+    if (student.status !== 'ACTIVE' || user.status !== 'ACTIVE' || user.role.name !== 'STUDENT') {
       return this.fail(session.id, qrToken.id, 'STUDENT_INACTIVE', 'Student profile is not active', student.id, user.id, meta);
     }
 
@@ -589,8 +666,36 @@ export class CheckinService {
       }
     }
 
-    const anchor = await this.anchorFor(session.id);
-    const loc = dto.location ?? {};
+    const environment = this.config.get<string>('env') ?? process.env.NODE_ENV;
+    const useTestLocation = dto.useTestLocation === true;
+    if (
+      useTestLocation &&
+      ((environment !== 'development' && environment !== 'test') ||
+        !session.title?.startsWith('TEST ONLY'))
+    ) {
+      throw new ForbiddenException(
+        'Simulated locations are available only for TEST ONLY sessions in development/test environments.',
+      );
+    }
+
+    const storedAnchor = await this.anchorFor(session.id);
+    if (
+      useTestLocation &&
+      (storedAnchor?.latitude == null || storedAnchor.longitude == null)
+    ) {
+      throw new ForbiddenException('The TEST ONLY venue has no simulated location configured.');
+    }
+    const anchor = useTestLocation && storedAnchor
+      ? { ...storedAnchor, calibrationStatus: 'CALIBRATED' }
+      : storedAnchor;
+    const loc = useTestLocation && anchor
+      ? {
+          latitude: anchor.latitude ?? undefined,
+          longitude: anchor.longitude ?? undefined,
+          accuracyMeters: 5,
+        }
+      : dto.location ?? {};
+    const locationSimulated = useTestLocation;
     const locResult = this.location.verify(
       {
         latitude: typeof loc.latitude === 'number' ? loc.latitude : undefined,
@@ -601,6 +706,15 @@ export class CheckinService {
     );
 
     const locationPassed = !session.requireLocation || locResult.verified;
+    const locationDetails: CheckInOutcome['locationDetails'] = {
+      status: locResult.verified ? 'VERIFIED' : 'REJECTED',
+      reason: locResult.reason,
+      message: locResult.summary,
+      distanceMeters: locResult.distanceMeters,
+      accuracyMeters: locResult.accuracyMeters,
+      radiusMeters: locResult.effectiveRadiusMeters,
+      simulated: locationSimulated,
+    };
 
     let selfieMeta: {
       selfieObjectKey?: string;
@@ -628,6 +742,7 @@ export class CheckinService {
           accuracyMeters: loc.accuracyMeters,
           locationVerified: locResult.verified,
           locationDistanceMeters: locResult.distanceMeters,
+            locationSimulated,
         });
       }
     } else if (session.requireSelfie && locationPassed) {
@@ -637,6 +752,7 @@ export class CheckinService {
         accuracyMeters: loc.accuracyMeters,
         locationVerified: locResult.verified,
         locationDistanceMeters: locResult.distanceMeters,
+            locationSimulated,
       });
     }
 
@@ -660,6 +776,7 @@ export class CheckinService {
             accuracyMeters: loc.accuracyMeters,
             locationVerified: false,
             locationDistanceMeters: locResult.distanceMeters,
+            locationSimulated,
             ...selfieMeta,
             ipAddress: meta.ip,
             userAgent: meta.userAgent,
@@ -693,10 +810,12 @@ export class CheckinService {
           checkedInAt: attempt.createdAt.toISOString(),
           distanceMeters: locResult.distanceMeters,
           requiredRadiusMeters: locResult.effectiveRadiusMeters,
+          locationDetails,
           checks: {
             passkeyVerified: !!credentialRowId,
             locationVerified: false,
             selfieCaptured: !!selfieMeta.selfieObjectKey,
+            locationSimulated,
           },
         };
       }
@@ -715,12 +834,14 @@ export class CheckinService {
           accuracyMeters: loc.accuracyMeters,
           locationVerified: false,
           locationDistanceMeters: locResult.distanceMeters,
+            locationSimulated,
         },
       );
       return {
         ...failRes,
         distanceMeters: locResult.distanceMeters,
         requiredRadiusMeters: locResult.effectiveRadiusMeters,
+        locationDetails,
       };
     }
 
@@ -745,6 +866,7 @@ export class CheckinService {
             accuracyMeters: loc.accuracyMeters,
             locationVerified: locResult.verified,
             locationDistanceMeters: locResult.distanceMeters,
+            locationSimulated,
             ...selfieMeta,
             ipAddress: meta.ip,
             userAgent: meta.userAgent,
@@ -797,10 +919,12 @@ export class CheckinService {
         checkedInAt: now.toISOString(),
         distanceMeters: locResult.distanceMeters,
         requiredRadiusMeters: locResult.effectiveRadiusMeters,
+        locationDetails,
         checks: {
           passkeyVerified: !!credentialRowId,
           locationVerified: locResult.verified,
           selfieCaptured: !!selfieMeta.selfieObjectKey,
+          locationSimulated,
         },
       };
     } catch (err) {
@@ -829,12 +953,7 @@ export class CheckinService {
       where: { id: sessionId },
       include: { venue: true },
     });
-    if (session?.venue?.latitude != null) return session.venue;
-    if (session?.venue?.campusId) {
-      const c = await this.prisma.campus.findUnique({ where: { id: session.venue.campusId } });
-      if (c?.latitude != null) return c;
-    }
-    return null;
+    return session?.venue ?? null;
   }
 
   private async fail(

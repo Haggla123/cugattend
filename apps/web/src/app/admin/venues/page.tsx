@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Edit3, MapPinPlus, X } from 'lucide-react';
+import { Edit3, LocateFixed, MapPinPlus, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useIctOverview } from '@/lib/admin-hooks';
@@ -20,6 +20,7 @@ interface VenueRow {
   latitude?: number | null;
   longitude?: number | null;
   geoRadiusMeters?: number | null;
+  maxAccuracyMeters?: number | null;
   calibrationStatus: string;
   campus: { id: string; name: string; code: string };
 }
@@ -41,10 +42,12 @@ export default function AdminVenuesPage() {
   const [name, setName] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
   const [capacity, setCapacity] = useState(120);
-  const [latitude, setLatitude] = useState('7.3491');
-  const [longitude, setLongitude] = useState('-2.3451');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
   const [radius, setRadius] = useState(45);
-  const [calibrationStatus, setCalibrationStatus] = useState('CALIBRATED');
+  const [maxAccuracy, setMaxAccuracy] = useState(80);
+  const [captureAccuracy, setCaptureAccuracy] = useState<number | null>(null);
+  const [calibrationStatus, setCalibrationStatus] = useState('DEMO_PLACEHOLDER');
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const query = useQuery({
@@ -65,9 +68,10 @@ export default function AdminVenuesPage() {
         name: name.trim(),
         roomNumber: roomNumber.trim() || undefined,
         capacity,
-        latitude: Number(latitude),
-        longitude: Number(longitude),
+        latitude: latitude.trim() ? Number(latitude) : undefined,
+        longitude: longitude.trim() ? Number(longitude) : undefined,
         geoRadiusMeters: radius,
+        maxAccuracyMeters: maxAccuracy,
         calibrationStatus,
       };
       if (editing) {
@@ -99,10 +103,45 @@ export default function AdminVenuesPage() {
     setName(v.name);
     setRoomNumber(v.roomNumber ?? '');
     setCapacity(v.capacity ?? 120);
-    setLatitude(String(v.latitude ?? 7.3491));
-    setLongitude(String(v.longitude ?? -2.3451));
+    setLatitude(v.latitude == null ? '' : String(v.latitude));
+    setLongitude(v.longitude == null ? '' : String(v.longitude));
     setRadius(v.geoRadiusMeters ?? 45);
+    setMaxAccuracy(v.maxAccuracyMeters ?? 80);
+    setCaptureAccuracy(null);
     setCalibrationStatus(v.calibrationStatus);
+  }
+
+  function captureVenueLocation() {
+    setErrMsg(null);
+    setCaptureAccuracy(null);
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setErrMsg('On-site GPS calibration requires a supported browser over HTTPS.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const accuracy = Math.round(position.coords.accuracy);
+        setLatitude(position.coords.latitude.toFixed(6));
+        setLongitude(position.coords.longitude.toFixed(6));
+        setCaptureAccuracy(accuracy);
+        if (accuracy <= maxAccuracy) {
+          setCalibrationStatus('CALIBRATED');
+        } else {
+          setCalibrationStatus('DEMO_PLACEHOLDER');
+          setErrMsg(
+            `The GPS reading is only accurate to about ±${accuracy}m. Try from a clearer spot or enter verified coordinates, then mark the venue calibrated.`,
+          );
+        }
+      },
+      (error) => {
+        setErrMsg(
+          error.code === error.PERMISSION_DENIED
+            ? 'Allow location access in your browser settings, then try again.'
+            : 'The browser could not get a reliable GPS reading. Try again outdoors or enter verified coordinates.',
+        );
+      },
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+    );
   }
 
   return (
@@ -111,7 +150,7 @@ export default function AdminVenuesPage() {
       allowedRoles={['ICT_ADMIN', 'ADMIN']}
       navItems={getAdminNav(overview.data?.kpis.pendingReplacementsCount ?? 0)}
       pageTitle="Venue & Geofence Management"
-      pageSubtitle="Configurable campus geofence zones (Demo coordinates must be calibrated on site)"
+      pageSubtitle="Set each room’s real location on site. Check-ins stay blocked until a venue is calibrated."
       headerActions={
         <Button
           onClick={() => {
@@ -121,7 +160,11 @@ export default function AdminVenuesPage() {
             setName('');
             setRoomNumber('');
             setCapacity(120);
+            setLatitude('');
+            setLongitude('');
             setRadius(45);
+            setMaxAccuracy(80);
+            setCaptureAccuracy(null);
             setCalibrationStatus('DEMO_PLACEHOLDER');
           }}
         >
@@ -172,7 +215,7 @@ export default function AdminVenuesPage() {
                         : 'Not calibrated'}
                     </td>
                     <td className="px-6 py-4 font-mono text-[12px] text-[#176B3A] tabular-nums">
-                      {v.geoRadiusMeters ?? 45}m (Configurable)
+                      {v.geoRadiusMeters != null ? `${v.geoRadiusMeters}m` : 'Not configured'}
                     </td>
                     <td className="px-6 py-4 font-mono text-[12px] tabular-nums">
                       {v.capacity ?? '—'}
@@ -185,7 +228,7 @@ export default function AdminVenuesPage() {
                       >
                         {v.calibrationStatus === 'CALIBRATED'
                           ? 'Calibrated'
-                          : 'Demo Placeholder'}
+                          : 'Needs calibration'}
                       </Badge>
                     </td>
                     <td className="px-6 py-4">
@@ -257,7 +300,9 @@ export default function AdminVenuesPage() {
                 <label className="flex flex-col gap-1">
                   <span className="text-[12px] font-semibold">Latitude</span>
                   <input
-                    required
+                    required={calibrationStatus === 'CALIBRATED'}
+                    inputMode="decimal"
+                    placeholder="Actual latitude"
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
                     className="min-h-[42px] rounded-[8px] border border-[#C4C6CF] px-3 font-mono text-[13px]"
@@ -266,12 +311,29 @@ export default function AdminVenuesPage() {
                 <label className="flex flex-col gap-1">
                   <span className="text-[12px] font-semibold">Longitude</span>
                   <input
-                    required
+                    required={calibrationStatus === 'CALIBRATED'}
+                    inputMode="decimal"
+                    placeholder="Actual longitude"
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
                     className="min-h-[42px] rounded-[8px] border border-[#C4C6CF] px-3 font-mono text-[13px]"
                   />
                 </label>
+              </div>
+              <div className="rounded-xl border border-[#DDF1E3] bg-[#F7FBF8] p-3">
+                <p className="text-[12px] leading-5 text-[#475569]">
+                  Stand near the centre of this room to capture its location. Do not mark a venue
+                  calibrated with demo coordinates.
+                </p>
+                <Button type="button" variant="secondary" size="sm" onClick={captureVenueLocation} className="mt-2">
+                  <LocateFixed className="h-4 w-4" />
+                  Use this device’s location
+                </Button>
+                {captureAccuracy != null && (
+                  <p className="mt-2 text-xs text-[#475569]">
+                    Captured GPS accuracy: about ±{captureAccuracy}m
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
@@ -296,6 +358,17 @@ export default function AdminVenuesPage() {
                   />
                 </label>
               </div>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-semibold">Maximum student GPS error (meters)</span>
+                <input
+                  type="number"
+                  min={10}
+                  max={200}
+                  value={maxAccuracy}
+                  onChange={(e) => setMaxAccuracy(Number(e.target.value))}
+                  className="min-h-[42px] rounded-[8px] border border-[#C4C6CF] px-3 font-mono text-[13px]"
+                />
+              </label>
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] font-semibold">Calibration Status</span>
                 <select

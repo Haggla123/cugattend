@@ -1,6 +1,7 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -9,6 +10,10 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { AuthUser } from '../decorators/current-user.decorator';
+import {
+  STUDENT_HISTORY_TOKEN_ALLOWED,
+  STUDENT_HISTORY_TOKEN_REQUIRED,
+} from '../decorators/student-history-token.decorator';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -29,11 +34,32 @@ export class JwtAuthGuard implements CanActivate {
     const token = this.extractToken(request);
     if (!token) throw new UnauthorizedException('Missing bearer token');
 
-    let payload: { sub: string; tv?: number };
+    let payload: { sub: string; tv?: number; scope?: string };
     try {
       payload = await this.jwt.verifyAsync(token);
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
+    }
+
+    const isStudentHistoryToken = payload.scope === 'student-history';
+    const historyTokenRequired = this.reflector.getAllAndOverride<boolean>(
+      STUDENT_HISTORY_TOKEN_REQUIRED,
+      [context.getHandler(), context.getClass()],
+    );
+    if (historyTokenRequired && !isStudentHistoryToken) {
+      throw new UnauthorizedException('Authenticate with your registered student device first.');
+    }
+    if (payload.scope && !isStudentHistoryToken) {
+      throw new UnauthorizedException('Invalid token scope');
+    }
+    if (
+      isStudentHistoryToken &&
+      !this.reflector.getAllAndOverride<boolean>(STUDENT_HISTORY_TOKEN_ALLOWED, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      throw new ForbiddenException('This device token can only access student-owned information.');
     }
 
     const user = await this.prisma.user.findUnique({
@@ -49,6 +75,12 @@ export class JwtAuthGuard implements CanActivate {
     }
     if ((payload.tv ?? 0) !== user.tokenVersion) {
       throw new UnauthorizedException('Session has been revoked. Please sign in again.');
+    }
+    if (
+      isStudentHistoryToken &&
+      (user.role.name !== 'STUDENT' || !user.student || user.student.status !== 'ACTIVE')
+    ) {
+      throw new UnauthorizedException('Student device access is no longer active.');
     }
 
     const authUser: AuthUser = {

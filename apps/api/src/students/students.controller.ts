@@ -14,6 +14,7 @@ import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, Min } from 'class-valid
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { CurrentUser, AuthUser } from '../common/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
+import { AllowStudentHistoryToken } from '../common/decorators/student-history-token.decorator';
 
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'WITHDRAWN', 'GRADUATED', 'INACTIVE'] as const;
 
@@ -28,7 +29,6 @@ export class CreateStudentDto {
   @IsOptional() @IsInt() @Min(1) @Max(6) yearLevel?: number;
   @IsOptional() @IsIn(STATUSES) status?: (typeof STATUSES)[number];
   @IsOptional() @IsString() email?: string;
-  @IsOptional() @IsString() password?: string;
 }
 
 export class UpdateStudentDto {
@@ -100,6 +100,7 @@ export class StudentsController {
   }
 
   @Get('me')
+  @AllowStudentHistoryToken()
   async me(@CurrentUser() user: AuthUser) {
     const student = await this.prisma.student.findUnique({
       where: { userId: user.id },
@@ -167,12 +168,10 @@ export class StudentsController {
     const role = await this.prisma.role.findUnique({ where: { name: 'STUDENT' } });
     if (!role) throw new NotFoundException('STUDENT role not seeded');
 
-    const { email: _e, password, ...profile } = dto;
+    const { email: _e, ...profile } = dto;
     return this.prisma.$transaction(async (tx) => {
-      const bcrypt = await import('bcryptjs');
-      const passwordHash = await bcrypt.hash(password ?? 'Student@2026', 12);
       const user = await tx.user.create({
-        data: { email: email.toLowerCase(), passwordHash, roleId: role.id },
+        data: { email: email.toLowerCase(), passwordHash: null, roleId: role.id },
       });
       return tx.student.create({
         data: {

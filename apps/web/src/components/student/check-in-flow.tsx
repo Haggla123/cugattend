@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   AlertCircle,
   ArrowLeft,
@@ -31,6 +32,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/browser';
 import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import {
   detectSmartphonePlatform,
   performPasskeyAuthentication,
@@ -125,10 +127,21 @@ interface SubmitResponse {
   checkedInAt?: string;
   distanceMeters?: number | null;
   requiredRadiusMeters?: number;
+  locationDetails?: {
+    status: 'VERIFIED' | 'REJECTED';
+    reason?: string;
+    message: string;
+    distanceMeters: number | null;
+    accuracyMeters: number | null;
+    radiusMeters: number;
+    simulated: boolean;
+  };
+  studentAccessToken?: string;
   checks?: {
     passkeyVerified: boolean;
     locationVerified: boolean;
     selfieCaptured: boolean;
+    locationSimulated?: boolean;
   };
 }
 
@@ -179,6 +192,7 @@ function formatFullTime(iso?: string): string {
 
 export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   const router = useRouter();
+  const { setSessionToken } = useAuth();
 
   const [screen, setScreen] = useState<CheckInScreen>('LANDING');
   const [loadingSession, setLoadingSession] = useState(true);
@@ -203,6 +217,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
     accuracyMeters: number;
   } | null>(null);
   const [geoEval, setGeoEval] = useState<GeofenceEvaluation | null>(null);
+  const [useTestLocation, setUseTestLocation] = useState(false);
   const [manualReviewRequested, setManualReviewRequested] = useState(false);
   const [manualNote, setManualNote] = useState('');
   const [failureContext, setFailureContext] = useState<{
@@ -470,7 +485,12 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   }
 
   // Location Verification (when enabled by session)
-  function evaluateAndTransitionLocation(lat: number, lon: number, accuracy: number) {
+  function evaluateAndTransitionLocation(
+    lat: number,
+    lon: number,
+    accuracy: number,
+    simulated = false,
+  ) {
     const venue = session?.venue;
     const evaluation = evaluateGeofence({
       studentLat: lat,
@@ -480,25 +500,49 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
       venueLon: venue?.longitude,
       geoRadiusMeters: venue?.geoRadiusMeters ?? 45,
       maxAccuracyMeters: venue?.maxAccuracyMeters ?? 80,
+      venueCalibrated:
+        simulated ||
+        (venue?.calibrationStatus === 'CALIBRATED' &&
+          venue.latitude != null &&
+          venue.longitude != null &&
+          venue.geoRadiusMeters != null),
     });
     setCoords({ latitude: lat, longitude: lon, accuracyMeters: Math.round(accuracy) });
     setGeoEval(evaluation);
+    setUseTestLocation(simulated);
 
     if (evaluation.verified) {
       setManualReviewRequested(false);
       setScreen('LOCATION_VERIFICATION');
     } else {
       const venueName = venue?.name ?? 'the lecture hall';
-      setFailureContext({
-        title:
-          evaluation.reason === 'POOR_GPS_ACCURACY'
+      const reason = evaluation.reason;
+      const title =
+        reason === 'VENUE_NOT_CALIBRATED'
+          ? 'Venue location needs calibration'
+          : reason === 'POOR_GPS_ACCURACY'
             ? 'GPS accuracy too low'
-            : 'Outside lecture hall zone',
-        subtitle:
-          evaluation.distanceMeters != null
-            ? `Your device appears to be ${evaluation.distanceMeters}m away from ${venueName} (required: within ${evaluation.effectiveRadiusMeters}m).`
-            : evaluation.summary,
-        resolution: `Move inside ${venueName}, turn on High-Accuracy GPS, and retry. If you are already in class, request manual verification from ${session?.lecturerName ?? 'your lecturer'}.`,
+            : reason === 'MISSING_GPS_ACCURACY' || reason === 'MISSING_COORDINATES'
+              ? 'Location reading unavailable'
+              : 'Outside approved attendance area';
+      const subtitle =
+        reason === 'VENUE_NOT_CALIBRATED'
+          ? evaluation.summary
+          : evaluation.distanceMeters != null
+            ? `Estimated distance: ${evaluation.distanceMeters}m from ${venueName}.`
+            : evaluation.summary;
+      const resolution =
+        reason === 'VENUE_NOT_CALIBRATED'
+          ? 'The ICT Directorate must enter and verify this room’s real GPS coordinates before geofence check-in can continue.'
+          : reason === 'POOR_GPS_ACCURACY' || reason === 'MISSING_GPS_ACCURACY'
+            ? 'Move near an open area, enable Precise Location, and try again.'
+            : reason === 'MISSING_COORDINATES'
+              ? 'Check that location permission is enabled, then request a fresh GPS reading.'
+              : `Move inside the approved ${venueName} attendance area and retry. If you are already in class, ask your lecturer whether manual review is enabled.`;
+      setFailureContext({
+        title,
+        subtitle,
+        resolution,
         allowManual: Boolean(session?.allowManualVerification),
       });
       setScreen('VERIFICATION_FAILURE');
@@ -508,7 +552,19 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   function handleRequestGps() {
     setStepError(null);
     setGpsBusy(true);
+    setUseTestLocation(false);
     const startedAt = performance.now();
+    if (!window.isSecureContext) {
+      setGpsBusy(false);
+      setFailureContext({
+        title: 'Secure connection required',
+        subtitle: 'Your browser only shares location with this page over HTTPS or localhost.',
+        resolution: 'Open the check-in link again using the secure HTTPS address from your lecturer.',
+        allowManual: Boolean(session?.allowManualVerification),
+      });
+      setScreen('VERIFICATION_FAILURE');
+      return;
+    }
     if (!navigator.geolocation) {
       setGpsBusy(false);
       setFailureContext({
@@ -534,16 +590,47 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
         recordStageTiming('Location permission & reading', startedAt);
         setGpsBusy(false);
         setFailureContext({
-          title: 'Location permission required',
-          subtitle: err.message || 'Location access was denied or timed out.',
+          title:
+            err.code === err.PERMISSION_DENIED
+              ? 'Location permission denied'
+              : err.code === err.TIMEOUT
+                ? 'GPS request timed out'
+                : 'Location is unavailable',
+          subtitle:
+            err.code === err.PERMISSION_DENIED
+              ? 'The browser did not allow CUG Attend to read your location.'
+              : err.message || 'The browser could not obtain a fresh location reading.',
           resolution:
-            'Enable location permission for CUG Attend in your browser settings and retry.',
+            err.code === err.PERMISSION_DENIED
+              ? 'Enable location access and Precise Location for this browser, then retry.'
+              : 'Move near an open area, enable Precise Location, and retry.',
           allowManual: Boolean(session?.allowManualVerification),
         });
         setScreen('VERIFICATION_FAILURE');
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
     );
+  }
+
+  function handleTestVenueLocation() {
+    if (
+      process.env.NODE_ENV === 'production' ||
+      !session?.title?.startsWith('TEST ONLY')
+    ) {
+      return;
+    }
+    const venue = session.venue;
+    if (venue?.latitude == null || venue.longitude == null) {
+      setFailureContext({
+        title: 'Test location not configured',
+        subtitle: 'The test venue has no location configured.',
+        resolution: 'Ask an administrator to refresh the development test data.',
+        allowManual: false,
+      });
+      setScreen('VERIFICATION_FAILURE');
+      return;
+    }
+    evaluateAndTransitionLocation(venue.latitude, venue.longitude, 5, true);
   }
 
   // Selfie Capture & Preview (evidence only — no facial recognition)
@@ -611,6 +698,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
             response: assertionToSend ?? undefined,
             bindingProofToken: proofToSend ?? undefined,
             location: coords ?? undefined,
+            useTestLocation: useTestLocation || undefined,
             selfie: selfiePayload,
             requestManualVerification: manualReviewRequested,
             manualVerificationNote: manualNote.trim() || undefined,
@@ -620,6 +708,9 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
       recordStageTiming('Attendance submission & evidence upload', startedAt);
 
       setSubmitOutcome(outcome);
+      if (outcome.studentAccessToken && outcome.checks?.passkeyVerified) {
+        await setSessionToken(outcome.studentAccessToken);
+      }
       if (outcome.result === 'FAILED') {
         setFailureContext({
           title: 'Attendance could not be recorded',

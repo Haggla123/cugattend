@@ -1,5 +1,4 @@
 import { PrismaClient } from '@prisma/client';
-import * as bcrypt from 'bcryptjs';
 import { randomToken, sha256 } from '../src/common/utils/crypto';
 
 const prisma = new PrismaClient();
@@ -83,14 +82,14 @@ async function main() {
   // ---- Campus & Departments -------------------------------------------------
   const campus = await prisma.campus.upsert({
     where: { code: 'FIAPRE' },
-    update: {},
+    update: { latitude: null, longitude: null, geoRadiusMeters: null },
     create: {
       code: 'FIAPRE',
       name: 'Fiapre Main Campus',
       address: 'Fiapre, Sunyani, Bono Region, Ghana',
-      latitude: 7.3489,
-      longitude: -2.3452,
-      geoRadiusMeters: 500,
+      latitude: null,
+      longitude: null,
+      geoRadiusMeters: null,
     },
   });
 
@@ -130,20 +129,27 @@ async function main() {
     name: string,
     roomNumber: string,
     capacity: number,
-    lat: number,
-    lon: number,
     radius: number,
+    testOnly = false,
   ) {
     const existing = await prisma.venue.findFirst({ where: { name } });
-    if (existing) return existing;
+    if (existing) {
+      if (!testOnly && existing.calibrationStatus !== 'CALIBRATED') {
+        return prisma.venue.update({
+          where: { id: existing.id },
+          data: { latitude: null, longitude: null, calibrationStatus: 'DEMO_PLACEHOLDER' },
+        });
+      }
+      return existing;
+    }
     return prisma.venue.create({
       data: {
         campusId: campus.id,
         name,
         roomNumber,
         capacity,
-        latitude: lat,
-        longitude: lon,
+        latitude: testOnly ? 7.3491 : null,
+        longitude: testOnly ? -2.3451 : null,
         geoRadiusMeters: radius,
         maxAccuracyMeters: 80,
         calibrationStatus: 'DEMO_PLACEHOLDER',
@@ -151,25 +157,27 @@ async function main() {
     });
   }
 
-  const hallB2 = await ensureVenue('Lecture Hall B2', 'B2', 150, 7.3491, -2.3451, 45);
-  const ictAudA = await ensureVenue('ICT Auditorium A', 'AUD-A', 220, 7.3495, -2.3448, 50);
-  const ictLab1 = await ensureVenue('ICT Lab 1', 'LAB-1', 100, 7.3487, -2.3456, 30);
-  const testVenue = await ensureVenue('CUG Attend Demo Test Venue', 'DEMO-TEST', 20, 7.3491, -2.3451, 150);
-  await ensureVenue('Nobel Hall A', 'A101', 120, 5.651, -0.186, 60);
+  const hallB2 = await ensureVenue('Lecture Hall B2', 'B2', 150, 45);
+  const ictAudA = await ensureVenue('ICT Auditorium A', 'AUD-A', 220, 50);
+  const ictLab1 = await ensureVenue('ICT Lab 1', 'LAB-1', 100, 30);
+  const testVenue = await ensureVenue('CUG Attend Demo Test Venue', 'DEMO-TEST', 20, 150, true);
+  await ensureVenue('Nobel Hall A', 'A101', 120, 60);
 
   // ---- Users & Profiles -----------------------------------------------------
   const roleIds = new Map((await prisma.role.findMany()).map((r) => [r.name, r.id]));
 
-  async function ensureUser(email: string, role: string, password?: string) {
+  async function ensureUser(email: string, role: string) {
     return prisma.user.upsert({
       where: { email },
-      update: role === 'STUDENT' ? {} : { status: 'PENDING_ACTIVATION', passwordHash: null },
+      update: role === 'STUDENT'
+        ? { passwordHash: null }
+        : { status: 'PENDING_ACTIVATION', passwordHash: null },
       create: {
         email,
         fullName: email.split('@')[0],
         status: role === 'STUDENT' ? 'ACTIVE' : 'PENDING_ACTIVATION',
         roleId: roleIds.get(role)!,
-        passwordHash: password ? await bcrypt.hash(password, 10) : null,
+        passwordHash: null,
       },
     });
   }
@@ -225,7 +233,7 @@ async function main() {
     yearLevel: number;
     deptId: string;
   }) {
-    const user = await ensureUser(params.email, 'STUDENT', 'Student@2026');
+    const user = await ensureUser(params.email, 'STUDENT');
     const student = await prisma.student.upsert({
       where: { studentNumber: params.studentNumber },
       update: {
@@ -773,7 +781,7 @@ async function main() {
   // eslint-disable-next-line no-console
   console.log('  Staff accounts require ICT provisioning or deployment-time bootstrap.');
   // eslint-disable-next-line no-console
-  console.log('  ama.mensah@cug.edu.gh / Student@2026 (UG/2024/0001)');
+  console.log('  Student attendance uses QR check-in and a registered-device passkey.');
   // eslint-disable-next-line no-console
   console.log('  Live Demo QR Token: DEMO-CSC304-LIVE');
 }
