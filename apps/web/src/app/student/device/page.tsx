@@ -70,15 +70,15 @@ export default function StudentDevicePage() {
             <LogIn className="h-6 w-6" />
           </div>
           <h2 className="font-headline text-[18px] font-semibold">
-            Sign in or enter your ICT registration code
+            Access your device details or enter your ICT registration code
           </h2>
           <p className="text-[13px] text-[#44474E]">
-            Manage your registered smartphone passkey, check replacement status, or bind a new
-            device with an ICT single-use authorisation code.
+              Use your student ID and registered phone passkey to manage your device, or bind a
+              new device with an ICT single-use authorisation code.
           </p>
           <div className="space-y-2">
-            <Link href="/login?next=/student/device" className="block">
-              <Button className="w-full">Sign In as Student</Button>
+            <Link href="/student/access?next=/student/device" className="block">
+              <Button className="w-full">Continue with registered phone</Button>
             </Link>
             <Link href="/student/device/register" className="block">
               <Button variant="secondary" className="w-full">

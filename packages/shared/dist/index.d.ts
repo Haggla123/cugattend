@@ -10,7 +10,7 @@ export interface GeofenceEvaluation {
     distanceMeters: number | null;
     effectiveRadiusMeters: number;
     accuracyMeters: number | null;
-    reason?: 'MISSING_COORDINATES' | 'POOR_GPS_ACCURACY' | 'OUTSIDE_RADIUS';
+    reason?: 'VENUE_NOT_CALIBRATED' | 'MISSING_COORDINATES' | 'MISSING_GPS_ACCURACY' | 'POOR_GPS_ACCURACY' | 'OUTSIDE_RADIUS';
     summary: string;
 }
 export declare function haversineDistanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number;
@@ -22,5 +22,6 @@ export declare function evaluateGeofence(params: {
     venueLon?: number | null;
     geoRadiusMeters?: number | null;
     maxAccuracyMeters?: number;
+    venueCalibrated?: boolean;
 }): GeofenceEvaluation;
 export declare const CUG_STATUS_LABELS: Record<AttendanceFinalStatus | 'NOT_CHECKED_IN' | VerificationState, string>;

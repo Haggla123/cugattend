@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Fingerprint, ShieldCheck } from 'lucide-react';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 import { StudentMobileShell } from '@/components/layout/student-mobile-shell';
@@ -13,15 +13,28 @@ import { useAuth } from '@/lib/auth';
 import { performPasskeyAuthentication } from '@/lib/webauthn';
 
 export default function StudentAccessPage() {
+  return (
+    <Suspense fallback={<StudentMobileShell title="Student attendance access" subtitle="Loading secure access…"><div className="min-h-24" /></StudentMobileShell>}>
+      <StudentAccessForm />
+    </Suspense>
+  );
+}
+
+function StudentAccessForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading, setSessionToken } = useAuth();
+  const requestedNext = searchParams.get('next');
+  const destination = requestedNext && /^\/student\/(history|device(?:\/status)?)$/.test(requestedNext)
+    ? requestedNext
+    : '/student/history';
   const [studentNumber, setStudentNumber] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!loading && user?.role === 'STUDENT') router.replace('/student/history');
-  }, [loading, router, user]);
+    if (!loading && user?.role === 'STUDENT') router.replace(destination);
+  }, [destination, loading, router, user]);
 
   async function authenticate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,7 +60,7 @@ export default function StudentAccessPage() {
         },
       );
       await setSessionToken(result.accessToken);
-      router.replace('/student/history');
+      router.replace(destination);
     } catch (err) {
       setError((err as Error).message);
     } finally {

@@ -247,6 +247,42 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   useEffect(() => {
     let active = true;
     const startedAt = performance.now();
+    try {
+      const saved = sessionStorage.getItem('cug-attend-check-in-receipt');
+      if (saved) {
+        const receipt = JSON.parse(saved) as {
+          sessionToken: string;
+          expiresAt: number;
+          sessionData: ValidateQrResponse;
+          eligibility: EligibilityResponse;
+          outcome: SubmitResponse;
+        };
+        const receiptSession = receipt.sessionData.session;
+        if (
+          receipt.sessionToken === sessionToken &&
+          receipt.expiresAt > Date.now() &&
+          receiptSession &&
+          receipt.eligibility.student
+        ) {
+          const restoreTimer = window.setTimeout(() => {
+            if (!active) return;
+            setSessionData(receipt.sessionData);
+            setEligibility(receipt.eligibility);
+            setSubmitOutcome(receipt.outcome);
+            setScreen('CONFIRMATION');
+            setCountdown(formatCountdown(receiptSession.scheduledEnd));
+            setLoadingSession(false);
+          }, 0);
+          return () => {
+            active = false;
+            window.clearTimeout(restoreTimer);
+          };
+        }
+        sessionStorage.removeItem('cug-attend-check-in-receipt');
+      }
+    } catch {
+      sessionStorage.removeItem('cug-attend-check-in-receipt');
+    }
     apiFetch<ValidateQrResponse>(`/qr/${encodeURIComponent(sessionToken)}/validate`, {
       tokenOverride: null,
     })
@@ -553,6 +589,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
     setStepError(null);
     setGpsBusy(true);
     setUseTestLocation(false);
+    setGeoEval(null);
     const startedAt = performance.now();
     if (!window.isSecureContext) {
       setGpsBusy(false);
@@ -710,6 +747,20 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
       setSubmitOutcome(outcome);
       if (outcome.studentAccessToken && outcome.checks?.passkeyVerified) {
         await setSessionToken(outcome.studentAccessToken);
+        if (sessionData?.session && eligibility?.student) {
+          const receiptOutcome: SubmitResponse = { ...outcome };
+          delete receiptOutcome.studentAccessToken;
+          sessionStorage.setItem(
+            'cug-attend-check-in-receipt',
+            JSON.stringify({
+              sessionToken,
+              expiresAt: Date.now() + 30 * 60_000,
+              sessionData,
+              eligibility,
+              outcome: receiptOutcome,
+            }),
+          );
+        }
       }
       if (outcome.result === 'FAILED') {
         setFailureContext({
@@ -1379,6 +1430,12 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                     </span>
                     . Location is not tracked continuously.
                   </p>
+                  <p className="text-[12px] text-[#64748B]">
+                    Approved area: {session.venue?.geoRadiusMeters ?? 'Not configured'}m radius
+                    {session.venue?.maxAccuracyMeters != null
+                      ? ` · GPS error limit ±${session.venue.maxAccuracyMeters}m`
+                      : ''}
+                  </p>
                 </div>
               </section>
 
@@ -1395,6 +1452,17 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
                 Allow Precise Location
               </Button>
+              {process.env.NODE_ENV !== 'production' && session.title?.startsWith('TEST ONLY') && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={handleTestVenueLocation}
+                  className="w-full"
+                >
+                  <MapPin className="h-4 w-4" />
+                  Simulate approved test location · development only
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="md"
@@ -1425,7 +1493,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 </p>
               </section>
 
-              <Card className="p-6 rounded-[16px] flex flex-col items-center gap-4">
+              <Card className="p-5 rounded-[20px] flex flex-col items-center gap-4 border-white/90 bg-white/70 shadow-[0_20px_55px_-34px_rgba(12,59,32,0.28)] backdrop-blur-2xl">
                 <div className="relative w-28 h-28 rounded-full bg-[#DCFCE7]/50 border-2 border-dashed border-[#15803D] flex items-center justify-center">
                   <div className="w-16 h-16 rounded-full bg-[#DCFCE7] flex items-center justify-center text-[#15803D]">
                     <MapPin className="h-8 w-8" aria-hidden="true" />
@@ -1434,11 +1502,29 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 <div className="flex flex-col items-center text-center gap-1">
                   <Badge variant="success">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Inside {session.venue?.name ?? 'Lecture Hall'} Zone
+                    {useTestLocation
+                      ? 'Simulated test location'
+                      : `Inside ${session.venue?.name ?? 'Lecture Hall'} zone`}
                   </Badge>
-                  <p className="font-mono text-[12px] text-[#475569] tabular-nums mt-1">
-                    Distance: {geoEval.distanceMeters ?? 0}m · GPS ±{geoEval.accuracyMeters ?? 0}m
-                  </p>
+                  {useTestLocation && (
+                    <p className="text-[11px] font-semibold text-[#A87500]">
+                      Development/test simulation · not a real GPS reading
+                    </p>
+                  )}
+                </div>
+                <div className="grid w-full grid-cols-3 gap-2 border-t border-[#E2E8F0] pt-4 text-center">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">Distance</p>
+                    <p className="mt-1 font-mono text-[13px] font-semibold text-[#176B3A]">{geoEval.distanceMeters ?? '—'}m</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">GPS accuracy</p>
+                    <p className="mt-1 font-mono text-[13px] font-semibold text-[#176B3A]">±{geoEval.accuracyMeters ?? '—'}m</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">Zone radius</p>
+                    <p className="mt-1 font-mono text-[13px] font-semibold text-[#176B3A]">{geoEval.effectiveRadiusMeters}m</p>
+                  </div>
                 </div>
               </Card>
             </main>
@@ -1484,6 +1570,35 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               </section>
 
               <ErrorBanner title="How to resolve this" message={failureContext.resolution} />
+
+              {session?.requireLocation && (
+                <Card className="grid grid-cols-2 gap-3 rounded-2xl border-white/85 bg-white/60 p-4 text-[12px] backdrop-blur-xl">
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-[#64748B]">Location status</p>
+                    <p className="mt-1 font-semibold text-[#B6191A]">{failureContext.title}</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-[#64748B]">Distance</p>
+                    <p className="mt-1 font-mono font-semibold text-[#0F172A]">
+                      {geoEval?.distanceMeters ?? submitOutcome?.locationDetails?.distanceMeters ?? 'Not available'}
+                      {geoEval?.distanceMeters != null || submitOutcome?.locationDetails?.distanceMeters != null ? 'm' : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-[#64748B]">GPS accuracy</p>
+                    <p className="mt-1 font-mono font-semibold text-[#0F172A]">
+                      {geoEval?.accuracyMeters ?? submitOutcome?.locationDetails?.accuracyMeters ?? 'Not available'}
+                      {geoEval?.accuracyMeters != null || submitOutcome?.locationDetails?.accuracyMeters != null ? 'm' : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-[#64748B]">Approved zone radius</p>
+                    <p className="mt-1 font-mono font-semibold text-[#176B3A]">
+                      {geoEval?.effectiveRadiusMeters ?? submitOutcome?.locationDetails?.radiusMeters ?? session.venue?.geoRadiusMeters ?? 'Not configured'}m
+                    </p>
+                  </div>
+                </Card>
+              )}
 
               {failureContext.allowManual && (
                 <Card className="p-4 space-y-2.5">
@@ -1823,9 +1938,18 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               </Card>
             </main>
 
-            <footer className="pt-2 text-center space-y-1">
+            <footer className="pt-2 text-center space-y-3">
+              {submitOutcome.studentAccessToken && submitOutcome.checks?.passkeyVerified && (
+                <Link
+                  href={`/student/history?returnTo=${encodeURIComponent(`/check-in/${sessionToken}`)}`}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#176B3A] px-4 py-3 text-[14px] font-semibold text-white shadow-lg shadow-[#0C3B20]/15 transition hover:bg-[#14532D]"
+                >
+                  View Attendance History
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
               <p className="text-[13px] font-semibold text-[#15803D]">
-                Check-in complete — you may now close this browser tab.
+                Check-in complete. You may close this tab or return to your history.
               </p>
               <p className="text-[11px] text-[#64748B]">
                 Catholic University of Ghana · Verified Attendance Receipt

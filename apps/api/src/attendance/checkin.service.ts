@@ -564,7 +564,7 @@ export class CheckinService {
       return this.fail(session.id, qrToken.id, 'SESSION_CLOSED', 'Session window has ended', student.id, user.id, meta);
     }
 
-    if (student.status !== 'ACTIVE' || user.status !== 'ACTIVE' || user.role.name !== 'STUDENT') {
+    if (student.status !== 'ACTIVE' || user.status !== 'ACTIVE' || user.roleName !== 'STUDENT') {
       return this.fail(session.id, qrToken.id, 'STUDENT_INACTIVE', 'Student profile is not active', student.id, user.id, meta);
     }
 

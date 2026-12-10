@@ -10,6 +10,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import * as bcrypt from 'bcryptjs';
+import { JwtService } from '@nestjs/jwt';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -109,14 +110,16 @@ describe('CUG Attend backend (integration)', () => {
     adminToken = await login(app, 'admin@cug.edu.gh', 'TestOnly@2026');
     ictToken = await login(app, 'ict.admin@cug.edu.gh', 'TestOnly@2026');
     lecturerToken = await login(app, 'kwame.osei@cug.edu.gh', 'TestOnly@2026');
-    studentToken = await login(app, 'ama.mensah@cug.edu.gh', 'Student@2026');
-
     const student = await prisma.student.findUniqueOrThrow({
       where: { studentNumber: 'UG/2024/0001' },
       include: { user: true },
     });
     studentId = student.id;
     studentUserId = student.userId;
+    studentToken = await app.get(JwtService).signAsync({
+      sub: student.userId,
+      tv: student.user.tokenVersion,
+    });
     const lecturer = await prisma.lecturer.findFirstOrThrow({ include: { user: true } });
     lecturerUserId = lecturer.user.id;
     courseId = (await prisma.course.findUniqueOrThrow({ where: { code: 'CSC101' } })).id;
@@ -178,6 +181,14 @@ describe('CUG Attend backend (integration)', () => {
         .post('/api/auth/login')
         .send({ email: 'ama.mensah@cug.edu.gh', password: 'wrong-password' })
         .expect(401);
+    });
+
+    it('does not allow student ID or password login and requires passkey-scoped history access', async () => {
+      await api(app)
+        .post('/api/auth/login')
+        .send({ email: 'ama.mensah@cug.edu.gh', password: 'Student@2026' })
+        .expect(401);
+      await api(app).get('/api/attendance/mine').set(auth(studentToken)).expect(401);
     });
 
     it('returns the caller profile via /auth/me', async () => {
@@ -736,6 +747,18 @@ describe('CUG Attend backend (integration)', () => {
       expect(pendingSubmit.body.result).toBe("PENDING_REVIEW");
       expect(pendingSubmit.body.attemptId).toBeDefined();
       expect(pendingSubmit.body.studentAccessToken).toBeDefined();
+
+      const ownHistory = await api(app)
+        .get('/api/attendance/mine')
+        .set(auth(pendingSubmit.body.studentAccessToken))
+        .expect(200);
+      expect(ownHistory.body.student.studentNumber).toBe('CUG/23/0418');
+      expect(ownHistory.body.pendingAttempts.some((item: { id: string }) => item.id === pendingSubmit.body.attemptId)).toBe(true);
+      await api(app)
+        .post('/api/sessions')
+        .set(auth(pendingSubmit.body.studentAccessToken))
+        .send({ courseId, venueId, scheduledStart: new Date().toISOString(), scheduledEnd: new Date(Date.now() + 3600_000).toISOString() })
+        .expect(403);
 
       const monRes = await api(app)
         .get("/api/sessions/" + valRes.body.session.id + "/monitoring")
