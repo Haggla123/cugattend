@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, History, Smartphone } from 'lucide-react';
+import Image from 'next/image';
+import { History, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function StudentMobileShell({
@@ -29,11 +30,8 @@ export function StudentMobileShell({
         {/* Top Institutional Header */}
         <header className="sticky top-0 z-20 px-4 pt-5 pb-3 flex items-center justify-between gap-3 border-b border-white/70 bg-white/75 backdrop-blur-xl">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#176B3A] text-white"
-              title="CUG Attend"
-            >
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-10 w-9 shrink-0 items-center justify-center" title="Catholic University of Ghana">
+              <Image src="/cug-crest-mark.png" alt="CUG crest" width={48} height={48} className="h-full w-full object-contain" />
             </div>
             <div className="min-w-0">
               <h1 className="font-headline text-[16px] font-semibold text-[#1B1B1E] truncate">

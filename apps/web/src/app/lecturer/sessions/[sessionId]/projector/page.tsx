@@ -4,7 +4,8 @@ import { Suspense, use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
-import { GraduationCap, Minimize2 } from 'lucide-react';
+import { Minimize2 } from 'lucide-react';
+import { CugLogo } from '@/components/brand/cug-logo';
 import { apiFetch } from '@/lib/api';
 import { connectSessionSocket } from '@/lib/realtime';
 import { useBrowserOrigin } from '@/lib/use-origin';
@@ -131,13 +132,8 @@ function ProjectorInner({ sessionId }: { sessionId: string }) {
         {/* Projector Top Header */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[10px] bg-white text-[#176B3A] flex items-center justify-center">
-              <GraduationCap className="h-6 w-6" aria-hidden="true" />
-            </div>
+            <CugLogo inverted subtitle="Catholic University of Ghana" />
             <div>
-              <p className="font-headline text-[18px] font-semibold">
-                CUG Attend · Catholic University of Ghana
-              </p>
               <p className="text-[14px] text-[#DDF1E3]">
                 Point your smartphone camera at the QR code to check in
               </p>

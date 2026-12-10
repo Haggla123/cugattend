@@ -8,7 +8,6 @@ import {
   BookOpen,
   ClipboardCheck,
   FileCheck2,
-  GraduationCap,
   History,
   LayoutDashboard,
   LogOut,
@@ -29,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { CugLogo } from '@/components/brand/cug-logo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { LoadingState } from '@/components/ui/states';
@@ -354,20 +354,8 @@ export function DashboardShell({
         className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 flex-col justify-between bg-[#176B3A]/95 backdrop-blur-2xl text-white border-r border-white/10 p-4 overflow-y-auto no-print shadow-[8px_0_40px_-22px_rgba(15,39,74,0.75)]"
       >
         <div className="flex flex-col gap-5">
-          <Link href={portalHomeHref} className="flex items-center gap-2.5 px-2 pt-1 pb-2 border-b border-white/10">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#B6191A] text-white shadow-xs">
-              {portalLabel === 'ICT Directorate' ? (
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="font-headline text-[16px] font-bold leading-tight text-white">
-                CUG Attend
-              </p>
-              <p className="text-[11px] font-medium text-[#D8C68E] truncate">{portalLabel}</p>
-            </div>
+          <Link href={portalHomeHref} className="border-b border-white/10 px-2 pb-3 pt-1">
+            <CugLogo inverted subtitle={portalLabel} />
           </Link>
           {renderNav()}
         </div>
@@ -386,21 +374,7 @@ export function DashboardShell({
           <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between bg-[#176B3A]/95 backdrop-blur-2xl text-white p-4 shadow-2xl overflow-y-auto">
             <div className="space-y-4">
               <div className="flex items-center justify-between px-1 pb-3 border-b border-white/15">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#B6191A] text-white">
-                    {portalLabel === 'ICT Directorate' ? (
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-headline text-[15px] font-bold text-white leading-tight">
-                      CUG Attend
-                    </p>
-                    <p className="text-[11px] text-[#D8C68E]">{portalLabel}</p>
-                  </div>
-                </div>
+                <CugLogo inverted subtitle={portalLabel} />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}

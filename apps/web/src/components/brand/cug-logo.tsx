@@ -1,4 +1,4 @@
-import { GraduationCap } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 
 export function CugLogo({
@@ -12,13 +12,15 @@ export function CugLogo({
 }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div
-        className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]',
-          inverted ? 'bg-white text-[#A87500]' : 'bg-[#176B3A] text-[#FCD34D]',
-        )}
-      >
-        <GraduationCap className="h-5 w-5" aria-hidden="true" />
+      <div className={cn('flex h-11 w-10 shrink-0 items-center justify-center', inverted && 'rounded-xl bg-white/95 p-1 shadow-sm')}>
+        <Image
+          src="/cug-crest-mark.png"
+          alt="Catholic University of Ghana crest"
+          width={56}
+          height={56}
+          className="h-full w-full object-contain"
+          priority
+        />
       </div>
       {!compact && (
         <div className="min-w-0">

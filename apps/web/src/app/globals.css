@@ -41,7 +41,7 @@
   --color-foreground: var(--cug-on-surface);
   --color-primary: var(--cug-primary);
   --color-secondary: var(--cug-secondary);
-  --font-headline: var(--font-red-hat-text), "Red Hat Text", sans-serif;
+  --font-headline: var(--font-instrument-sans), "Instrument Sans", sans-serif;
   --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
   --font-mono: var(--font-spline-sans-mono), "Spline Sans Mono", monospace;
 }
@@ -86,7 +86,7 @@ button, a {
 }
 
 h1, h2, h3, .font-headline {
-  font-family: var(--font-red-hat-text), "Red Hat Text", sans-serif;
+  font-family: var(--font-instrument-sans), "Instrument Sans", sans-serif;
 }
 
 code, pre, .font-mono {

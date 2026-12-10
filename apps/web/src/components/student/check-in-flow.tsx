@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Clock,
   Fingerprint,
-  GraduationCap,
   HelpCircle,
   Loader2,
   MapPin,
@@ -38,6 +37,7 @@ import {
   performPasskeyRegistration,
 } from '@/lib/webauthn';
 import { Badge } from '@/components/ui/badge';
+import { CugLogo } from '@/components/brand/cug-logo';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ErrorBanner, InfoBanner, SuccessBanner } from '@/components/ui/states';
@@ -672,17 +672,7 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
 
   const renderBrandHeader = (badge?: React.ReactNode) => (
     <header className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
-        <div className="w-10 h-10 rounded-[10px] bg-[#176B3A] flex items-center justify-center text-white shadow-xs">
-          <GraduationCap className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div>
-          <p className="font-headline text-[16px] font-bold text-[#176B3A] leading-tight">
-            CUG Attend
-          </p>
-          <p className="text-[11px] font-medium text-[#475569]">Catholic University of Ghana</p>
-        </div>
-      </div>
+      <CugLogo subtitle="Catholic University of Ghana" />
       {badge}
     </header>
   );
@@ -824,8 +814,8 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F5F9] flex justify-center">
-      <div className="w-full max-w-[420px] min-h-screen bg-[#F3F5F9] flex flex-col justify-between px-5 py-6 gap-6">
+    <div className="min-h-screen bg-transparent flex justify-center">
+      <div className="w-full max-w-[460px] min-h-screen bg-white/25 backdrop-blur-xl flex flex-col justify-between px-5 py-5 sm:px-7 sm:py-7 gap-5">
         {/* Step 1: QR Session Landing */}
         {screen === 'LANDING' && session && (
           <>
@@ -836,21 +826,21 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
               </Badge>,
             )}
 
-            <main className="flex flex-col gap-5 flex-1">
-              <section className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-bold uppercase tracking-wide text-[#A87500]">
-                  QR Code Verified
+            <main className="flex flex-col gap-4 flex-1">
+              <section className="flex flex-col gap-1.5 pt-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#A87500]">
+                  QR code verified
                 </span>
-                <h1 className="font-headline text-[26px] font-bold leading-tight text-[#176B3A]">
-                  Ready to check in to lecture
+                <h1 className="font-headline text-[28px] font-bold leading-[1.12] tracking-tight text-[#176B3A]">
+                  You’re ready to check in
                 </h1>
-                <p className="text-[14px] text-[#475569]">
-                  Confirm the course and venue details below, then enter your Student ID.
+                <p className="text-[15px] leading-6 text-[#475569]">
+                  Check the session details, then continue with your student ID.
                 </p>
               </section>
 
-              <Card className="p-5 flex flex-col gap-4 rounded-[16px] border-t-[4px] border-t-[#176B3A]">
-                <header className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+              <Card className="p-5 flex flex-col gap-4 rounded-[22px] border border-white/80 border-t-[3px] border-t-[#176B3A] bg-white/75 shadow-[0_24px_65px_-38px_rgba(12,59,32,0.32)] backdrop-blur-2xl">
+                <header className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]/80">
                   <div className="flex flex-col gap-1">
                     <span className="font-mono text-[12px] font-semibold text-[#B6191A] tabular-nums">
                       {session.course.code} · {session.course.section ?? 'SECTION A'}
@@ -859,12 +849,12 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                       {session.course.title}
                     </h2>
                   </div>
-                  <Badge variant="navy" className="font-mono tabular-nums shrink-0">
+                  <Badge variant="info" className="font-mono tabular-nums shrink-0">
                     {countdown} left
                   </Badge>
                 </header>
 
-                <div className="grid grid-cols-1 gap-3.5">
+                <div className="grid grid-cols-1 gap-3">
                   <div className="flex items-center gap-3">
                     <div className="h-9 w-9 rounded-[8px] bg-[#FFF2C6] text-[#176B3A] flex items-center justify-center shrink-0">
                       <User className="h-4 w-4" aria-hidden="true" />
@@ -908,34 +898,16 @@ export function CheckInFlow({ sessionToken }: { sessionToken: string }) {
                 </div>
               </Card>
 
-              <Card className="p-4 bg-white/80 rounded-[12px] flex flex-col gap-2.5">
-                <p className="text-[12px] font-semibold text-[#176B3A]">
-                  What happens next
+              <Card className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/45 px-4 py-3 text-[13px] leading-5 text-[#475569] shadow-sm backdrop-blur-xl">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#DDF1E3]/75 text-[#176B3A]">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <p>
+                  <span className="font-semibold text-[#176B3A]">Next:</span> student ID
+                  {session.requirePasskey !== false ? ' and phone verification' : ''}
+                  {session.requireLocation ? ', with location check' : ''}
+                  {session.requireSelfie ? ' and a quick selfie' : ''}.
                 </p>
-                <div className="grid grid-cols-2 gap-2.5 text-[12px] text-[#475569]">
-                  <div className="flex items-center gap-2">
-                    <BadgeCheck className="h-4 w-4 text-[#A87500] shrink-0" />
-                    <span>Student ID check</span>
-                  </div>
-                  {session.requirePasskey !== false && (
-                    <div className="flex items-center gap-2">
-                      <Fingerprint className="h-4 w-4 text-[#176B3A] shrink-0" />
-                      <span>Device passkey</span>
-                    </div>
-                  )}
-                  {session.requireLocation && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-[#B6191A] shrink-0" />
-                      <span>Venue geofence</span>
-                    </div>
-                  )}
-                  {session.requireSelfie && (
-                    <div className="flex items-center gap-2">
-                      <Camera className="h-4 w-4 text-[#15803D] shrink-0" />
-                      <span>Selfie evidence</span>
-                    </div>
-                  )}
-                </div>
               </Card>
               {Object.keys(stageTimings).length > 0 && (
                 <Card className="p-4">
