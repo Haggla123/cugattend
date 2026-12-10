@@ -194,8 +194,10 @@ async function main() {
     process.env.VERCEL === '1' ||
     process.env.RENDER === 'true' ||
     Boolean(process.env.RENDER_SERVICE_ID);
+  const allowDemoDashboardLogins =
+    !hostedEnvironment && process.env.SEED_DEMO_STAFF_LOGINS === 'true';
   const demoDashboardPassword = process.env.CUG_DEMO_STAFF_PASSWORD ?? 'CUGdemo2026!';
-  if (!hostedEnvironment) {
+  if (allowDemoDashboardLogins) {
     const passwordHash = await bcrypt.hash(demoDashboardPassword, 12);
     for (const user of [adminUser, ictUser, lecturerUser]) {
       await prisma.user.update({
@@ -804,13 +806,15 @@ async function main() {
   console.log('  Student attendance uses QR check-in and a registered-device passkey.');
   // eslint-disable-next-line no-console
   console.log('  Live Demo QR Token: DEMO-CSC304-LIVE');
-  if (!hostedEnvironment) {
+  if (allowDemoDashboardLogins) {
     console.log('  Local dashboard demo sign-ins (staff portal: /login):');
     console.log(`    Admin:      admin@cug.edu.gh / ${demoDashboardPassword} -> /admin`);
     console.log(`    ICT Admin:  ict.admin@cug.edu.gh / ${demoDashboardPassword} -> /admin`);
     console.log(`    Lecturer:   kwame.osei@cug.edu.gh / ${demoDashboardPassword} -> /lecturer`);
-  } else {
+  } else if (hostedEnvironment) {
     console.log('  Hosted environment detected: demo dashboard passwords were not created.');
+  } else {
+    console.log('  Demo dashboard passwords were not activated. Set SEED_DEMO_STAFF_LOGINS=true only for a local demo database.');
   }
 }
 

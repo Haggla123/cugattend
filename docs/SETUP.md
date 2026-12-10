@@ -26,9 +26,10 @@ Create the local environment files if they do not exist:
 
 ```bash
 npm run build:shared
-npm run db:migrate
-npm run db:seed
+npm run seed
 ```
+
+`npm run seed` applies database migrations and then loads the demo data. It uses Prisma's seed command so `apps/api/.env` is loaded consistently.
 
 ## 4. Run Backend & Frontend
 
@@ -50,9 +51,9 @@ npm run dev:web
 
 There is no root `npm run dev` script; use the two commands above. The API is at `http://localhost:4000/api` and its Swagger page is `http://localhost:4000/docs`.
 
-Seeded staff accounts are pending activation and have no default password. Configure the first administrator with the bootstrap settings in `apps/api/.env` and run `npm run bootstrap:admin`, or have an existing administrator invite staff from Staff Accounts. When SMTP is not configured, copy the activation link shown by the app into a browser and set the password there.
+For local dashboard demo accounts, explicitly add `SEED_DEMO_STAFF_LOGINS=true` to `apps/api/.env` and run `npm run seed`. The seed output prints Admin, ICT Admin, and Lecturer credentials; the local default password is `CUGdemo2026!` and can be changed with `CUG_DEMO_STAFF_PASSWORD`. Do not enable this option when `DATABASE_URL` points to a hosted or shared database. Vercel and Render seeds skip these demo logins.
 
-The seeded student demo account is `abena.osei@cug.edu.gh` / `Student@2026` (student ID `CUG/23/0418`). Staff dashboards appear after signing in according to the account's role and permissions:
+Students do not use passwords; student access requires a QR check-in or a registered-device passkey. Staff dashboards appear after signing in according to the account's role and permissions:
 - ICT/Admin dashboard: `http://localhost:3000/admin`
 - Lecturer dashboard: `http://localhost:3000/lecturer`
 - Student history: `http://localhost:3000/student/history`

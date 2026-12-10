@@ -12,7 +12,7 @@ export default async function globalSetup() {
     stdio: 'inherit',
     env: { ...process.env },
   });
-  execSync('npx ts-node prisma/seed.ts', {
+  execSync('npx prisma db seed', {
     cwd,
     stdio: 'inherit',
     env: { ...process.env },
