@@ -245,6 +245,7 @@ export class AttendanceController {
   @Get('attendance/records')
   @RequirePermissions('attendance.read')
   listRecords(
+    @CurrentUser() user: AuthUser,
     @Query('sessionId') sessionId?: string,
     @Query('studentId') studentId?: string,
     @Query('status') status?: string,
@@ -253,7 +254,7 @@ export class AttendanceController {
     @Query('take') take?: string,
     @Query('skip') skip?: string,
   ) {
-    return this.records.list({
+    return this.records.list(user, {
       sessionId,
       studentId,
       status,
@@ -338,29 +339,41 @@ export class AttendanceController {
 
   @Get('lecturer/courses/:courseId')
   @RequirePermissions('courses.read')
-  lecturerCourseDetails(@Param('courseId', ParseUUIDPipe) courseId: string) {
-    return this.reports.lecturerCourseDetails(courseId);
+  lecturerCourseDetails(
+    @CurrentUser() user: AuthUser,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Query('semester') semester?: string,
+  ) {
+    return this.reports.lecturerCourseDetails(user, courseId, semester);
   }
 
   @Get('reports/attendance')
   @RequirePermissions('reports.read')
   courseReport(
+    @CurrentUser() user: AuthUser,
     @Query('courseId') courseId?: string,
     @Query('semester') semester?: string,
-    @Query('lecturerId') lecturerId?: string,
+    @Query('studentNumber') studentNumber?: string,
   ) {
-    return this.reports.courseReport({ courseId, semester, lecturerId });
+    return this.reports.courseReport(user, { courseId, semester, studentNumber });
   }
 
   @Get('reports/attendance/export')
   @RequirePermissions('reports.read')
   async exportCsv(
+    @CurrentUser() user: AuthUser,
     @Res() res: Response,
     @Query('courseId') courseId?: string,
     @Query('sessionId') sessionId?: string,
     @Query('semester') semester?: string,
+    @Query('studentNumber') studentNumber?: string,
   ) {
-    const csv = await this.reports.exportAttendanceCsv({ courseId, sessionId, semester });
+    const csv = await this.reports.exportAttendanceCsv(user, {
+      courseId,
+      sessionId,
+      semester,
+      studentNumber,
+    });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="cug-attendance-export.csv"');
     res.send(csv);
@@ -375,9 +388,10 @@ export class AttendanceController {
   @Get('reports/students/:studentId')
   @RequirePermissions('reports.read')
   studentReport(
+    @CurrentUser() user: AuthUser,
     @Param('studentId', ParseUUIDPipe) studentId: string,
     @Query('semester') semester?: string,
   ) {
-    return this.reports.studentReport(studentId, semester);
+    return this.reports.studentReport(user, studentId, semester);
   }
 }

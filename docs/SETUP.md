@@ -51,7 +51,43 @@ npm run dev:web
 
 There is no root `npm run dev` script; use the two commands above. The API is at `http://localhost:4000/api` and its Swagger page is `http://localhost:4000/docs`.
 
-For local dashboard demo accounts, explicitly add `SEED_DEMO_STAFF_LOGINS=true` to `apps/api/.env` and run `npm run seed`. The seed output prints Admin, ICT Admin, and Lecturer credentials; the local default password is `CUGdemo2026!` and can be changed with `CUG_DEMO_STAFF_PASSWORD`. Do not enable this option when `DATABASE_URL` points to a hosted or shared database. Vercel and Render seeds skip these demo logins.
+For local dashboard demo accounts, explicitly add `SEED_DEMO_STAFF_LOGINS=true` to `apps/api/.env` and run `npm run seed`. The seed output prints Admin, ICT Admin, and Lecturer credentials; the default password is `CUGdemo2026!` and can be changed with `CUG_DEMO_STAFF_PASSWORD`.
+
+To seed those same accounts into the Render database from your local PowerShell terminal, run this from the repository root. Get the **External Database URL** from the Render PostgreSQL page; do not add it to a committed file or Vercel setting. This runs the complete seed against Render, including demo records, and sets all three demo staff accounts to the same password shown above:
+
+```powershell
+$previousDatabaseUrl = $env:DATABASE_URL
+$previousNodeEnv = $env:NODE_ENV
+$previousDemoFlag = $env:SEED_DEMO_STAFF_LOGINS
+$renderDatabaseSecret = Read-Host 'Render External Database URL' -AsSecureString
+$env:DATABASE_URL = [System.Net.NetworkCredential]::new('', $renderDatabaseSecret).Password
+$env:NODE_ENV = 'development'
+$env:SEED_DEMO_STAFF_LOGINS = 'true'
+try {
+  npm run seed
+} finally {
+  if ($null -eq $previousDatabaseUrl) { Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue } else { $env:DATABASE_URL = $previousDatabaseUrl }
+  if ($null -eq $previousNodeEnv) { Remove-Item Env:NODE_ENV -ErrorAction SilentlyContinue } else { $env:NODE_ENV = $previousNodeEnv }
+  if ($null -eq $previousDemoFlag) { Remove-Item Env:SEED_DEMO_STAFF_LOGINS -ErrorAction SilentlyContinue } else { $env:SEED_DEMO_STAFF_LOGINS = $previousDemoFlag }
+  Remove-Variable renderDatabaseSecret -ErrorAction SilentlyContinue
+}
+```
+
+The temporary local `NODE_ENV=development` and explicit seed flag allow the opted-in demo logins for this one command; Render and Vercel continue to block demo passwords when seeding from their hosted environments. Running `npm run dev` does not seed data. Seed once with the command above, then the deployed Render API and Vercel frontend use those database accounts. Local development still uses the database URL in `apps/api/.env` unless you override it for the API process.
+
+### Hosted setup (Render API + Vercel web)
+
+Seed the database on the **Render API service** only. Do not run the seed as part of the Vercel web build. If the deployment is already running and you only need data, the local PowerShell command above lets you target Render through its external database URL. In the Render service Shell, from the repository root, run:
+
+```bash
+npm run seed
+```
+
+This applies migrations and seeds roles, permissions, courses, demo records, and the pending ICT Admin and Lecturer accounts. Production seeds do not set demo passwords. If the Render service uses `apps/api` as its root directory, run `npm run prisma:deploy` followed by `npm run prisma:seed` there instead. Re-running the seed preserves existing staff passwords and activation status. To avoid default demo passwords in production, only the local-terminal opt-in above activates those logins.
+
+To create the first hosted Admin, set `BOOTSTRAP_ADMIN_EMAIL` to the intended administrator email, `BOOTSTRAP_ADMIN_MODE=invite`, and `APP_URL` to the Vercel site URL in the Render API environment. Then run `npm run bootstrap:admin` from the repository root (or `npm run bootstrap:admin` from `apps/api`). Open the one-time activation URL printed in the Render Shell and set the administrator's password. After signing in, open **Admin → Staff Accounts** and use **Invite** for the seeded ICT Admin and Lecturer accounts; each staff member sets their own password through the single-use link.
+
+In Vercel, set `NEXT_PUBLIC_API_URL` to the Render API URL ending in `/api` and `NEXT_PUBLIC_SOCKET_URL` to the Render API origin. In Render, set `APP_URL`, `CORS_ORIGINS`, and `WEBAUTHN_ORIGINS` to the Vercel site URL, and set `WEBAUTHN_RP_ID` to that site's hostname. Keep `SEED_DEMO_STAFF_LOGINS` unset on both hosted services.
 
 Students do not use passwords; student access requires a QR check-in or a registered-device passkey. Staff dashboards appear after signing in according to the account's role and permissions:
 - ICT/Admin dashboard: `http://localhost:3000/admin`

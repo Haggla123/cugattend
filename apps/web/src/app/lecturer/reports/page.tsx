@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, Download, Printer, Users } from 'lucide-react';
 import { apiDownloadCsv, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -12,7 +13,8 @@ import { Card, StatCard } from '@/components/ui/card';
 import { EmptyState, ErrorBanner, LoadingState } from '@/components/ui/states';
 
 interface CourseReportRow {
-  course: { id: string; code?: string; title?: string };
+  course: { id: string; code?: string; title?: string; section?: string | null };
+  student?: { studentNumber: string; fullName: string } | null;
   semester?: string | null;
   sessions: number;
   counts: { PRESENT: number; LATE: number; ABSENT: number; EXCUSED: number };
@@ -26,17 +28,37 @@ interface CourseReportRow {
 export default function LecturerReportsPage() {
   const { user } = useAuth();
   const overview = useLecturerOverview();
+  const [courseId, setCourseId] = useState('');
+  const [semester, setSemester] = useState('');
+  const [studentInput, setStudentInput] = useState('');
+  const [studentNumber, setStudentNumber] = useState('');
 
-  const query = useQuery({
-    queryKey: ['lecturer-reports', user?.id],
-    queryFn: () =>
-      apiFetch<CourseReportRow[]>(
-        `/reports/attendance${user?.role === 'LECTURER' ? `?lecturerId=${user.id}` : ''}`,
-      ),
+  const allRowsQuery = useQuery({
+    queryKey: ['lecturer-report-options', user?.id],
+    queryFn: () => apiFetch<CourseReportRow[]>('/reports/attendance'),
     enabled: Boolean(user),
   });
 
-  const rows = query.data ?? [];
+  const reportParams = new URLSearchParams();
+  if (courseId) reportParams.set('courseId', courseId);
+  if (semester) reportParams.set('semester', semester);
+  if (studentNumber) reportParams.set('studentNumber', studentNumber);
+  const reportQueryString = reportParams.toString();
+  const hasFilters = Boolean(reportQueryString);
+
+  const query = useQuery({
+    queryKey: ['lecturer-reports', user?.id, courseId, semester, studentNumber],
+    queryFn: () => apiFetch<CourseReportRow[]>(`/reports/attendance?${reportQueryString}`),
+    enabled: Boolean(user),
+  });
+
+  const rows = hasFilters ? query.data ?? [] : allRowsQuery.data ?? [];
+  const reportsLoading = hasFilters ? query.isLoading : allRowsQuery.isLoading;
+  const reportsError = hasFilters ? query.error : allRowsQuery.error;
+  const semesters = [...new Set([
+    ...(allRowsQuery.data ?? []).map((row) => row.semester).filter((value): value is string => Boolean(value)),
+    ...(overview.data?.courses ?? []).map((course) => course.semester).filter((value): value is string => Boolean(value)),
+  ])].sort().reverse();
   const totalBelow = rows.reduce((acc, r) => acc + r.belowThresholdStudents, 0);
   const totalEligible = rows.reduce((acc, r) => acc + r.eligibleStudents, 0);
   const totalRecords = rows.reduce((acc, r) => acc + r.totalRecords, 0);
@@ -62,20 +84,54 @@ export default function LecturerReportsPage() {
           </Button>
           <Button
             variant="accent"
-            onClick={() => void apiDownloadCsv('/reports/attendance/export', 'cug-attendance-roster.csv')}
+            onClick={() => void apiDownloadCsv(
+              `/reports/attendance/export${reportQueryString ? `?${reportQueryString}` : ''}`,
+              'cug-attendance-report.csv',
+            )}
           >
             <Download className="h-4 w-4" />
-            Export CSV Roster
+            Download Filtered Report
           </Button>
         </div>
       }
     >
-      {query.isLoading ? (
+      {reportsLoading ? (
         <LoadingState label="Generating attendance reports..." />
-      ) : query.error ? (
-        <ErrorBanner message={(query.error as Error).message} />
+      ) : reportsError ? (
+        <ErrorBanner message={(reportsError as Error).message} />
       ) : (
         <div className="space-y-6">
+          <Card className="grid gap-3 border-white/80 bg-white/60 p-4 backdrop-blur-xl md:grid-cols-4">
+            <label className="grid gap-1 text-[12px] font-semibold text-[#475569]">
+              Course / class
+              <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A]">
+                <option value="">All my courses</option>
+                {(overview.data?.courses ?? []).map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.code} · {course.section || 'Class'} · {course.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-[12px] font-semibold text-[#475569]">
+              Semester
+              <select value={semester} onChange={(event) => setSemester(event.target.value)} className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A]">
+                <option value="">All semesters</option>
+                {semesters.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>
+            <form className="contents" onSubmit={(event) => { event.preventDefault(); setStudentNumber(studentInput.trim().toUpperCase()); }}>
+              <label className="grid gap-1 text-[12px] font-semibold text-[#475569]">
+                Student ID (optional)
+                <input value={studentInput} onChange={(event) => setStudentInput(event.target.value)} placeholder="e.g. CUG/23/0418" className="h-10 rounded-lg border border-[#CBD5E1] bg-white px-3 font-mono text-[13px] text-[#0F172A]" />
+              </label>
+              <div className="flex items-end gap-2">
+                <Button type="submit" variant="secondary" className="min-h-10 flex-1">Apply</Button>
+                <Button type="button" variant="ghost" className="min-h-10" onClick={() => { setCourseId(''); setSemester(''); setStudentInput(''); setStudentNumber(''); }}>Clear</Button>
+              </div>
+            </form>
+          </Card>
+
           <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatCard
               tone="blue"
@@ -139,6 +195,15 @@ export default function LecturerReportsPage() {
                         <h2 className="text-[16px] font-bold text-[#0F172A]">
                           {row.course.title ?? ''}
                         </h2>
+                        <p className="mt-1 text-[12px] text-[#64748B]">
+                          {row.course.section ? `${row.course.section} · ` : ''}
+                          {row.semester ?? 'Semester not set'} · {row.sessions} sessions
+                        </p>
+                        {row.student && (
+                          <p className="mt-1 text-[12px] font-semibold text-[#176B3A]">
+                            {row.student.fullName} · {row.student.studentNumber}
+                          </p>
+                        )}
                       </div>
                       <Badge variant={row.attendanceRate >= 75 ? 'success' : 'warning'}>
                         {row.attendanceRate}% Rate

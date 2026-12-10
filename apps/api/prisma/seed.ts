@@ -172,7 +172,7 @@ async function main() {
       where: { email },
       update: role === 'STUDENT'
         ? { passwordHash: null }
-        : { status: 'PENDING_ACTIVATION', passwordHash: null },
+        : {},
       create: {
         email,
         fullName: email.split('@')[0],
@@ -183,23 +183,24 @@ async function main() {
     });
   }
 
-  const ictUser = await ensureUser('ict.admin@cug.edu.gh', 'ICT_ADMIN');
-  const lecturerUser = await ensureUser('kwame.osei@cug.edu.gh', 'LECTURER');
-  const adminUser = await ensureUser('admin@cug.edu.gh', 'ADMIN');
-
-  // Simple dashboard credentials are only for local/demo databases. Hosted
-  // environments never receive these reusable passwords from the seed.
   const hostedEnvironment =
     process.env.NODE_ENV === 'production' ||
     process.env.VERCEL === '1' ||
     process.env.RENDER === 'true' ||
     Boolean(process.env.RENDER_SERVICE_ID);
+  const ictUser = await ensureUser('ict.admin@cug.edu.gh', 'ICT_ADMIN');
+  const lecturerUser = await ensureUser('kwame.osei@cug.edu.gh', 'LECTURER');
+  const adminUser = hostedEnvironment ? null : await ensureUser('admin@cug.edu.gh', 'ADMIN');
+
+  // Simple dashboard credentials are opt-in for local/demo databases only.
   const allowDemoDashboardLogins =
     !hostedEnvironment && process.env.SEED_DEMO_STAFF_LOGINS === 'true';
   const demoDashboardPassword = process.env.CUG_DEMO_STAFF_PASSWORD ?? 'CUGdemo2026!';
   if (allowDemoDashboardLogins) {
     const passwordHash = await bcrypt.hash(demoDashboardPassword, 12);
-    for (const user of [adminUser, ictUser, lecturerUser]) {
+    for (const user of [adminUser, ictUser, lecturerUser].filter(
+      (user): user is NonNullable<typeof user> => user !== null,
+    )) {
       await prisma.user.update({
         where: { id: user.id },
         data: { status: 'ACTIVE', passwordHash },

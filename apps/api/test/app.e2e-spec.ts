@@ -86,6 +86,7 @@ describe('CUG Attend backend (integration)', () => {
   let studentUserId: string;
   let lecturerUserId: string;
   let courseId: string;
+  let reportCourseId: string;
   let venueId: string;
 
   beforeAll(async () => {
@@ -123,6 +124,7 @@ describe('CUG Attend backend (integration)', () => {
     const lecturer = await prisma.lecturer.findFirstOrThrow({ include: { user: true } });
     lecturerUserId = lecturer.user.id;
     courseId = (await prisma.course.findUniqueOrThrow({ where: { code: 'CSC101' } })).id;
+    reportCourseId = (await prisma.course.findUniqueOrThrow({ where: { code: 'CSC 304' } })).id;
     venueId = (await prisma.venue.findFirstOrThrow({ where: { name: 'Nobel Hall A' } })).id;
 
     // A second enrolled student who never checks in → ABSENT on close.
@@ -225,6 +227,31 @@ describe('CUG Attend backend (integration)', () => {
         .expect(201);
       expect(res.body.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
       expect(res.body.expiresAt).toBeTruthy();
+    });
+
+    it('filters lecturer attendance reports by course, semester, and student', async () => {
+      const params = new URLSearchParams({
+        courseId: reportCourseId,
+        semester: '2026/2027-SEM1',
+        studentNumber: 'CUG/23/0714',
+      });
+      const report = await api(app)
+        .get(`/api/reports/attendance?${params}`)
+        .set(auth(lecturerToken))
+        .expect(200);
+
+      expect(report.body).toHaveLength(1);
+      expect(report.body[0].student.studentNumber).toBe('CUG/23/0714');
+      expect(report.body[0].course.id).toBe(reportCourseId);
+      expect(report.body[0].semester).toBe('2026/2027-SEM1');
+      expect(report.body[0].totalRecords).toBeGreaterThan(0);
+
+      const exportResponse = await api(app)
+        .get(`/api/reports/attendance/export?${params}`)
+        .set(auth(lecturerToken))
+        .expect(200);
+      expect(exportResponse.text).toContain('Student Total Attended');
+      expect(exportResponse.text).toContain('CUG/23/0714');
     });
   });
 

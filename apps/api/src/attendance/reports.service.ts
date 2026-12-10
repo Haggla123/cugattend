@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuthUser } from '../common/decorators/current-user.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -80,7 +80,7 @@ export class ReportsService {
     };
   }
 
-  async lecturerCourseDetails(courseId: string) {
+  async lecturerCourseDetails(user: AuthUser, courseId: string, semester?: string) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
       include: {
@@ -89,17 +89,20 @@ export class ReportsService {
       },
     });
     if (!course) throw new NotFoundException('Course not found');
+    if (user.roleName === 'LECTURER' && course.lecturerId !== user.lecturerId) {
+      throw new ForbiddenException('You can only view reports for your assigned courses.');
+    }
 
     const [registrations, sessions] = await Promise.all([
       this.prisma.courseRegistration.findMany({
-        where: { courseId, status: 'ENROLLED' },
+        where: { courseId, status: 'ENROLLED', ...(semester ? { semester } : {}) },
         include: {
           student: { select: { id: true, studentNumber: true, firstName: true, lastName: true, yearLevel: true } },
         },
         orderBy: { student: { studentNumber: 'asc' } },
       }),
       this.prisma.attendanceSession.findMany({
-        where: { courseId },
+        where: { courseId, ...(semester ? { semester } : {}) },
         include: {
           venue: { select: { id: true, name: true } },
           _count: { select: { attendanceRecords: true } },
@@ -109,7 +112,7 @@ export class ReportsService {
     ]);
 
     const records = await this.prisma.attendanceRecord.findMany({
-      where: { session: { courseId } },
+      where: { session: { courseId, ...(semester ? { semester } : {}) } },
       select: { studentId: true, sessionId: true, status: true },
     });
 
@@ -152,12 +155,26 @@ export class ReportsService {
     };
   }
 
-  async courseReport(query: { courseId?: string; semester?: string; lecturerId?: string }) {
+  async courseReport(
+    user: AuthUser,
+    query: { courseId?: string; semester?: string; studentNumber?: string },
+  ) {
+    const student = query.studentNumber
+      ? await this.prisma.student.findFirst({
+          where: { studentNumber: { equals: query.studentNumber.trim(), mode: 'insensitive' } },
+          select: { id: true, studentNumber: true, firstName: true, lastName: true },
+        })
+      : null;
+    if (query.studentNumber && !student) return [];
+
     const records = await this.prisma.attendanceRecord.findMany({
       where: {
-        ...(query.courseId ? { session: { courseId: query.courseId } } : {}),
-        ...(query.semester ? { session: { semester: query.semester } } : {}),
-        ...(query.lecturerId ? { session: { lecturerId: query.lecturerId } } : {}),
+        ...(student ? { studentId: student.id } : {}),
+        session: {
+          ...(query.courseId ? { courseId: query.courseId } : {}),
+          ...(query.semester ? { semester: query.semester } : {}),
+          ...(user.roleName === 'LECTURER' ? { lecturerId: user.id } : {}),
+        },
       },
       select: {
         studentId: true,
@@ -210,7 +227,7 @@ export class ReportsService {
     const courseIds = [...new Set([...byCourse.values()].map((a) => a.courseId))];
     const courses = await this.prisma.course.findMany({
       where: { id: { in: courseIds } },
-      select: { id: true, code: true, title: true },
+      select: { id: true, code: true, title: true, section: true },
     });
     const courseMap = new Map(courses.map((c) => [c.id, c]));
 
@@ -229,6 +246,12 @@ export class ReportsService {
       }
       return {
         course: courseMap.get(a.courseId) ?? { id: a.courseId },
+        student: student
+          ? {
+              studentNumber: student.studentNumber,
+              fullName: `${student.firstName} ${student.lastName}`,
+            }
+          : null,
         semester: a.semester,
         sessions: a.sessions.size,
         counts: { PRESENT: a.PRESENT, LATE: a.LATE, ABSENT: a.ABSENT, EXCUSED: a.EXCUSED },
@@ -241,11 +264,14 @@ export class ReportsService {
     });
   }
 
-  async studentReport(studentId: string, semester?: string) {
+  async studentReport(user: AuthUser, studentId: string, semester?: string) {
     const records = await this.prisma.attendanceRecord.findMany({
       where: {
         studentId,
-        ...(semester ? { session: { semester } } : {}),
+        session: {
+          ...(semester ? { semester } : {}),
+          ...(user.roleName === 'LECTURER' ? { lecturerId: user.id } : {}),
+        },
       },
       select: {
         status: true,
@@ -371,24 +397,27 @@ export class ReportsService {
     };
   }
 
-  async exportAttendanceCsv(query: { courseId?: string; sessionId?: string; semester?: string }) {
+  async exportAttendanceCsv(
+    user: AuthUser,
+    query: { courseId?: string; sessionId?: string; semester?: string; studentNumber?: string },
+  ) {
     const records = await this.prisma.attendanceRecord.findMany({
       where: {
-        ...(query.sessionId ? { sessionId: query.sessionId } : {}),
-        ...(query.courseId || query.semester
-          ? {
-              session: {
-                ...(query.courseId ? { courseId: query.courseId } : {}),
-                ...(query.semester ? { semester: query.semester } : {}),
-              },
-            }
+        ...(query.studentNumber
+          ? { student: { studentNumber: { equals: query.studentNumber.trim(), mode: 'insensitive' } } }
           : {}),
+        session: {
+          ...(query.sessionId ? { id: query.sessionId } : {}),
+          ...(query.courseId ? { courseId: query.courseId } : {}),
+          ...(query.semester ? { semester: query.semester } : {}),
+          ...(user.roleName === 'LECTURER' ? { lecturerId: user.id } : {}),
+        },
       },
       include: {
         student: { select: { studentNumber: true, firstName: true, lastName: true } },
         session: {
           include: {
-            course: { select: { code: true, title: true } },
+            course: { select: { code: true, title: true, section: true } },
             venue: { select: { name: true } },
           },
         },
@@ -396,6 +425,16 @@ export class ReportsService {
       },
       orderBy: [{ session: { scheduledStart: 'desc' } }, { student: { studentNumber: 'asc' } }],
     });
+
+    const totalsByStudent = new Map<string, { attended: number; total: number }>();
+    for (const record of records) {
+      const totals = totalsByStudent.get(record.studentId) ?? { attended: 0, total: 0 };
+      totals.total += 1;
+      if (record.status === 'PRESENT' || record.status === 'LATE' || record.status === 'EXCUSED') {
+        totals.attended += 1;
+      }
+      totalsByStudent.set(record.studentId, totals);
+    }
 
     const escapeCsv = (val: unknown) => {
       const s = String(val ?? '');
@@ -407,6 +446,10 @@ export class ReportsService {
       'Student Name',
       'Course Code',
       'Course Title',
+      'Class / Section',
+      'Semester',
+      'Student Total Attended',
+      'Student Total Sessions',
       'Session Topic',
       'Session Date',
       'Venue',
@@ -423,6 +466,10 @@ export class ReportsService {
         `${r.student.firstName} ${r.student.lastName}`,
         r.session.course.code,
         r.session.course.title,
+        r.session.course.section ?? '',
+        r.session.semester ?? '',
+        totalsByStudent.get(r.studentId)?.attended ?? 0,
+        totalsByStudent.get(r.studentId)?.total ?? 0,
         r.session.title ?? 'Lecture Session',
         r.session.scheduledStart.toISOString(),
         r.session.venue?.name ?? 'N/A',

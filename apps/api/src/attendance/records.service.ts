@@ -19,7 +19,7 @@ export class RecordsService {
     private readonly storage: StorageService,
   ) {}
 
-  async list(query: {
+  async list(user: AuthUser, query: {
     sessionId?: string;
     studentId?: string;
     status?: string;
@@ -34,14 +34,11 @@ export class RecordsService {
       ...(query.sessionId ? { sessionId: query.sessionId } : {}),
       ...(query.studentId ? { studentId: query.studentId } : {}),
       ...(query.status ? { status: query.status as never } : {}),
-      ...(query.courseId || query.semester
-        ? {
-            session: {
-              ...(query.courseId ? { courseId: query.courseId } : {}),
-              ...(query.semester ? { semester: query.semester } : {}),
-            },
-          }
-        : {}),
+      session: {
+        ...(query.courseId ? { courseId: query.courseId } : {}),
+        ...(query.semester ? { semester: query.semester } : {}),
+        ...(user.roleName === 'LECTURER' ? { lecturerId: user.id } : {}),
+      },
     };
     const [items, total] = await Promise.all([
       this.prisma.attendanceRecord.findMany({
