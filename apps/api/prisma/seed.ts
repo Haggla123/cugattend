@@ -363,6 +363,7 @@ async function main() {
     { studentId: kwabena.student.id, courseId: csc304.id, semester: '2026/2027-SEM1' },
     { studentId: akosua.student.id, courseId: csc304.id, semester: '2026/2027-SEM1' },
     { studentId: testStudent.student.id, courseId: csc101.id, semester: '2026/2027-SEM1' },
+    { studentId: testStudent.student.id, courseId: csc304.id, semester: '2026/2027-SEM1' },
   ];
 
   for (const e of enrollments) {
