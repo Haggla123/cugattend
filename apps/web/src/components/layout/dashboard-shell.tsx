@@ -17,7 +17,6 @@ import {
   QrCode,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   FlaskConical,
   Smartphone,
   Table2,

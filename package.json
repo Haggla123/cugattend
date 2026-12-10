@@ -13,6 +13,7 @@
     "build": "npm run build:shared && npm run build:api && npm run build:web",
     "db:migrate": "npm --prefix apps/api run prisma:deploy",
     "db:seed": "npm --prefix apps/api run prisma:seed",
+    "seed": "npm run db:migrate && npm run db:seed",
     "bootstrap:admin": "npm --prefix apps/api run bootstrap:admin",
     "test:api": "npm --prefix apps/api test",
     "lint:web": "npm --prefix apps/web run lint"

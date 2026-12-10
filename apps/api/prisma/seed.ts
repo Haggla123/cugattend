@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 import { randomToken, sha256 } from '../src/common/utils/crypto';
 
 const prisma = new PrismaClient();
@@ -184,6 +185,25 @@ async function main() {
 
   const ictUser = await ensureUser('ict.admin@cug.edu.gh', 'ICT_ADMIN');
   const lecturerUser = await ensureUser('kwame.osei@cug.edu.gh', 'LECTURER');
+  const adminUser = await ensureUser('admin@cug.edu.gh', 'ADMIN');
+
+  // Simple dashboard credentials are only for local/demo databases. Hosted
+  // environments never receive these reusable passwords from the seed.
+  const hostedEnvironment =
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL === '1' ||
+    process.env.RENDER === 'true' ||
+    Boolean(process.env.RENDER_SERVICE_ID);
+  const demoDashboardPassword = process.env.CUG_DEMO_STAFF_PASSWORD ?? 'CUGdemo2026!';
+  if (!hostedEnvironment) {
+    const passwordHash = await bcrypt.hash(demoDashboardPassword, 12);
+    for (const user of [adminUser, ictUser, lecturerUser]) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { status: 'ACTIVE', passwordHash },
+      });
+    }
+  }
 
   const lecturer = await prisma.lecturer.upsert({
     where: { staffNumber: 'L-0001' },
@@ -784,6 +804,14 @@ async function main() {
   console.log('  Student attendance uses QR check-in and a registered-device passkey.');
   // eslint-disable-next-line no-console
   console.log('  Live Demo QR Token: DEMO-CSC304-LIVE');
+  if (!hostedEnvironment) {
+    console.log('  Local dashboard demo sign-ins (staff portal: /login):');
+    console.log(`    Admin:      admin@cug.edu.gh / ${demoDashboardPassword} -> /admin`);
+    console.log(`    ICT Admin:  ict.admin@cug.edu.gh / ${demoDashboardPassword} -> /admin`);
+    console.log(`    Lecturer:   kwame.osei@cug.edu.gh / ${demoDashboardPassword} -> /lecturer`);
+  } else {
+    console.log('  Hosted environment detected: demo dashboard passwords were not created.');
+  }
 }
 
 main()

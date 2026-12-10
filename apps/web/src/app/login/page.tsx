@@ -155,8 +155,8 @@ function LoginContent() {
             <div className="flex items-start gap-2.5 rounded-[10px] bg-[#FFF8E1] border border-[#F3E3AA] p-3 text-[12px] text-[#664400]">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#A87500]" aria-hidden="true" />
               <span>
-                For classroom attendance, scan your lecturer&apos;s QR code with your phone. Sign in
-                here to view student history or open a staff dashboard.
+                For classroom attendance, scan your lecturer&apos;s QR code with your phone. Staff
+                sign in here to open their authorised dashboard.
               </span>
             </div>
           </Card>
